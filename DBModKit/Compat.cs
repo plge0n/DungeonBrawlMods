@@ -12,78 +12,78 @@ namespace DBModKit
     internal static class Compat
     {
         // 测试过的游戏版本（Application.version）
-        public static readonly string[] TestedVersions = { "7.21" };
+        public static readonly string[] TestedVersions = { "7.22" };
 
         // 类型名 → Mod 用到的成员（字段/属性/方法，含继承自基类的）
         private static readonly Dictionary<string, string[]> Required = new Dictionary<string, string[]>
         {
-            ["ve"] = new[] { "bzoh", "bjhv", "bjhx", "bjiz", "bjiq", "bjil", "bjjd", "kht", "kim", "MaxSkillNum", "MaxEquipNum" },
-            ["wu"] = new[] { "kxy", "bkob", "bkoc" },
-            ["cl"] = new[] { "bzan", "bzau", "bzav", "bzax", "bzaz", "bzbc", "bzbf" },
-            ["fh"] = new[] { "eqw", "eqx", "ern", "eol", "eue", "euh", "esf", "erg", "eri", "euc", "euk", "esr", "eqs", "eqp", "equ", "ero", "eup", "eth", "eul" },
-            ["bpq"] = new[] { "qtl" },
-            ["xw"] = new[] { "bkuc", "bkue", "bkuf", "bkup", "ljm" },
-            ["fx"] = new[] { "bfwt" },
-            ["bpj"] = new[] { "cacx", "bppc", "bppe", "bpoz", "bppf", "UpdateSkill", "Clear" },
+            ["vy"] = new[] { "cbkr", "bkjq", "bkjs", "bkku", "bkkl", "bkkg", "bkky", "krx", "ksq", "MaxSkillNum", "MaxEquipNum" },
+            ["xo"] = new[] { "lid", "blpw", "blpx" },
+            ["cm"] = new[] { "cawc", "cawj", "cawk", "cawm", "cawo", "cawr", "cawu" },
+            ["fi"] = new[] { "esy", "etb", "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq" },
+            ["bqt"] = new[] { "rir" },
+            ["yr"] = new[] { "blwn", "blwp", "blwq", "blxa", "ltz" },
+            ["fy"] = new[] { "bgtm" },
+            ["bql"] = new[] { "ccab", "bqwi", "bqwk", "bqwe", "bqwl", "UpdateSkill", "Clear" },
             // 伤害来自哪个被动 / 装备 / 遗物 / Buff
-            ["zc"] = new[] { "lov", "Exit" },
-            ["rg"] = new[] { "birg", "birh", "biri", "birj", "birk", "Init", "Clear", "jlo", "jme", "jmf" },
-            ["ta"] = new string[0],
-            ["bab"] = new[] { "blfh", "blfj", "blfn", "blfo", "blfq", "irw", "Exit", "luw", "luy", "blfe", "blff", "blfi", "blfp", "lwc", "lwd" },
-            ["om"] = new[] { "bifp" },
-            ["qz"] = new[] { "bimr", "jju", "biml", "binc", "jhv", "jid", "Init", "k5d321335cb734cac8da38d573c3cea8d", "bimp", "bint", "k91409a041abe4331af274f3515e7dae3", "k3688fb37eb4148deafe1e753c2782f64", "k5dcdafbd117f4a769f1362c8706f252b" },
+            ["zx"] = new[] { "lzh", "Exit" },
+            ["sg"] = new[] { "bjtb", "bjtc", "bjtd", "bjte", "bjtf", "Init", "Clear", "jvs", "jwi", "jwj" },
+            ["tw"] = new string[0],
+            ["bax"] = new[] { "bmhq", "bmhs", "bmhw", "bmhx", "bmhz", "jca", "Exit", "mfm", "mfo", "bmhn", "bmho", "bmhr", "bmhy", "mgs", "mgt" },
+            ["pg"] = new[] { "bjhk" },
+            ["rv"] = new[] { "bjom", "jty", "bjog", "bjox", "jrz", "jsh", "Init", "kb927266add98463f9cab8ad8c79d5b4d", "bjok", "bjpo", "kf566ee1864d54b6f94e12f92a64cd5f0", "k96186d62fa0f4db1bd594ffd4d560d94", "k8fbdb5450d25459dbc4e24e6accfa9b7" },
             ["AttackType"] = new[] { "Normal", "Skill", "Buff", "AttackEffect", "TrueDamage" },
             ["DamageSourceKind"] = new[] { "Default", "ActiveSkill", "Aura", "Status", "Reflect", "PassiveProc", "IllusoryWeapon" },
-            ["wg"] = new[] { "bkib", "kmu" },
-            ["wh"] = new[] { "bkie", "bkif", "bkih", "bkii", "bkij", "bkik" },
-            ["vn"] = new[] { "bkap" },
-            ["bng"] = new[] { "boyn", "qcp" },
+            ["xa"] = new[] { "bljw", "kwz" },
+            ["xb"] = new[] { "bljz", "blka", "blkc", "blkd", "blke", "blkf" },
+            ["wh"] = new[] { "blck" },
+            ["boi"] = new[] { "bqfr", "qqy" },
             ["ProgressCombatFact"] = new[] { "Amount", "ShieldDamage", "SkillId", "Active", "Critical", "Normal" },
             ["RoleState"] = new[] { "Attack", "Dead" },
             ["RoleType"] = new[] { "King", "Summon" },
-            ["ckx"] = new[] { "vjs", "vkc" },
-            ["ckv"] = new string[0],
+            ["cna"] = new[] { "wfx", "wgh" },
+            ["cmy"] = new string[0],
             ["LeaderboardUploadFailure"] = new[] { "InvalidData" },
             ["LeaderboardUploadStage"] = new string[0],
-            ["ga"] = new[]
+            ["gb"] = new[]
             {
-                "hp", "maxHp", "authorityId", "fgp", "fgw", "localRoleBuffDic", "fkd", "fja", "ffk", "bzfc", "bzff", "bzeh", "cash", "roleName", "bzee", "bfzp", "ffl", "bzfd", "roleType",
-                "henShinSkillId", "timer", "fiv", "fiw", "isCheckAttack",
+                "hp", "maxHp", "authorityId", "fja", "fjh", "localRoleBuffDic", "fmo", "fll", "fhv", "cbar", "cbau", "cazw", "ccqk", "roleName", "cazt", "bgwi", "fhw", "cbas", "roleType",
+                "henShinSkillId", "timer", "flg", "flh", "isCheckAttack",
                 "enemyDefeatedEvent", "activeSkillCastEvent", "criticalEvent", "dogeEvent",
-                "bzfe", "bzev", "bzeu", "bzet", "bzeg", "bzeq", "bzer", "bzep", "bzew", "bzfa", "bzed", "fhe", "fgm",
-                "localActiveSkillCastEvent", "fat", "fbp", "roleBuffManager", "fgp",
-                "ffa", "fey", "fij", "fjz", "fiz", "fix", "ffj", "ffi", "ffm", "overrideAnimSkillId",
+                "cbat", "cbak", "cbaj", "cbai", "cazv", "cbaf", "cbag", "cbae", "cbal", "cbap", "cazs", "fjp", "fix",
+                "localActiveSkillCastEvent", "fda", "fdw", "roleBuffManager", "fja",
+                "fhl", "fhh", "fku", "fmk", "flk", "fli", "fhu", "fht", "fhx", "overrideAnimSkillId",
             },
-            ["ix"] = new[]
+            ["jn"] = new[]
             {
-                "heroType", "hck", "bzjl", "bgtz", "bgua", "gqk", "AttackUpdate", "addDamagePercent", "addBossEnemy", "addEliteEnemy", "addNormalEnemy",
-                "gsr", "kf14b304114354994a4be119d9aa0e9b9", "kd0fac5219197445bb4299b8eeb3f7506",
-                "gqn", "gkn", "CmdPickItem", "playerAttribute", "roleSkillList", "gtq", "onPlayerLevelUp", "onPlayerRelife", "addBagItemEvent",
-                "gqp", "gqs", "grx", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
-                "dieEvent", "faa", "fgq", "CmdCreateSkill", "gqt", "gqq",
+                "heroType", "hkd", "cbfp", "bhuc", "bhud", "gxh", "AttackUpdate", "addDamagePercent", "addBossEnemy", "addEliteEnemy", "addNormalEnemy",
+                "gzo", "keaf938edf87a4ca0bda5dd39516ee177", "kde6da8b1a56d461eb29465cb3e5d918f",
+                "gxk", "grj", "CmdPickItem", "playerAttribute", "roleSkillList", "han", "onPlayerLevelUp", "onPlayerRelife", "addBagItemEvent",
+                "gxm", "gxp", "gyu", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
+                "dieEvent", "fch", "fjb", "CmdCreateSkill", "gxq", "gxn", "gqq",
             },
             ["EnemyDefeatContext"] = new[] { "IsBoss", "IsElite" },
-            ["MyServerNetworkManager"] = new[] { "hvf", "bzla" },
+            ["MyServerNetworkManager"] = new[] { "iee", "cbhf" },
             ["ClientNetMessage"] = new[] { "clientNetOperation" },
             ["ClientNetOperation"] = new[] { "OnStartGame", "OnStartRest", "EnemyEnterTip", "OnGameOver" },
             ["RemainsData"] = new[] { "grade", "conditions", "isUnique", "isTeam", "runAcquireLimit", "mapTypes" },
             // 掉落物拾取
-            ["wv"] = new[] { "bkor", "lat" },
-            ["ww"] = new[] { "bkox", "bkoy", "bkoz", "bkpb" },
-            ["bky"] = new[] { "pfb", "bnzp", "bnzq", "bnzu", "pfo", "kcbee28a83e564866a41bb1c70d0a4c3a", "kdb3cda14277f45b8a23fc6deddf83889", "k21bb3b0a9b4b4132940717b24e0d7104" },
-            ["AudioManager"] = new[] { "drt" },
+            ["xp"] = new[] { "blqm", "lky" },
+            ["xq"] = new[] { "blqs", "blqt", "blqu", "blqw" },
+            ["blz"] = new[] { "pto", "bpgp", "bpgq", "bpgu", "pub", "kcefd84e16ca4427e8e6dc04ff97dba26", "kdf628c43e70a40fe85eaae555f9920bd", "k0c06cbab815e4d3492ea653c5b3eeb74" },
+            ["AudioManager"] = new[] { "dtw" },
             ["ItemType"] = new[] { "Gold", "Gem", "STRBook", "Active_Book_D", "Passsive_Book_D", "GoldCoinBag_LV1", "Talisman_Roar", "Card_0" },
-            ["ccw"] = new[] { "thw", "bfpq" },
+            ["cew"] = new[] { "udz", "bgmh" },
             ["RoguelikeUIData"] = new[] { "name", "dec", "icon", "quality", "data" },
             ["GoldIncomeSource"] = new[] { "Gameplay" },
             ["LocalBuffType"] = new[] { "SacredEmberBlessing", "SkillHaste", "IronArmor" },
-            ["boj"] = new[] { "qko" },
-            ["czu"] = new[] { "bxaz", "bxas" },
-            ["czh"] = new[] { "casl", "bwyb" },
-            ["bfw"] = new[] { "isBoss", "isElite" },
-            ["wl"] = new[] { "bkjl", "bkjj", "bkjh", "bkji", "kso", "ksm", "krw", "bkjk", "bkjy" },
-            ["vi"] = new[] { "bjsj" },
-            ["cz"] = new[] { "bfkr" },
+            ["bpk"] = new[] { "qyx" },
+            ["dbw"] = new[] { "bywk", "bywd" },
+            ["dbj"] = new[] { "ccqo", "bytm" },
+            ["bgr"] = new[] { "isBoss", "isElite" },
+            ["xf"] = new[] { "bllg", "blle", "bllc", "blld", "lct", "lcr", "lcb", "bllf", "bllt" },
+            ["wc"] = new[] { "bkue" },
+            ["da"] = new[] { "bghi" },
             ["HeroType"] = new string[0],
             ["EnemyType"] = new string[0],
             ["EnemySpawnKind"] = new string[0],
@@ -92,52 +92,52 @@ namespace DBModKit
                 "hp", "mp", "attackPower", "armor", "STR", "STRadd", "AGI", "AGIadd", "STA", "STAadd",
                 "attackSpeed", "moveSpeed", "hpRecover", "mpRecover", "shiled",
             },
-            ["ea"] = new[] { "ehy", "bfpy" },
-            ["cn"] = new[] { "dwb", "dwc", "bfgu" },
+            ["eb"] = new[] { "eka", "bgmp" },
+            ["co"] = new[] { "dyd", "dye", "bgdl" },
             // 自定义被动
-            ["bkk"] = new[] { "oze" },
+            ["bll"] = new[] { "pnp" },
             ["MirrorBossPlayerSnapshot"] = new[] { "skills", "player", "relics" },
             // 自定义遗物
             ["MirrorBossRelicSource"] = new[] { "relic" },
             ["ItemData"] = new[] { "name", "quality", "model" },
             ["EntryConditions"] = new[] { "None" },
             ["RelicValueType"] = new[] { "Normal", "Percent", "PercentConst", "InversePercent" },
-            ["vp"] = new[] { "bkay" },
+            ["wj"] = new[] { "blct" },
             ["MirrorBossSkillSource"] = new[] { "activeSkill", "skillName" },
             ["PasssiveSkillEnum"] = new string[0],
             // 自定义装备（jy、ke、bba、oo、ez、de、cl、bpe、nn 在别的条目里）
-            ["xr"] = new[] { "lfu", "lfy" },
+            ["yl"] = new[] { "lqa", "lqe" },
             ["EquipSkillType"] = new[] { "None" },
             // Mod 资源
-            ["u"] = new[] { "dpi", "bfay", "bfaz" },
+            ["u"] = new[] { "drk", "bfxm", "bfxn" },
             // 施法动作
-            ["vj"] = new[] { "bjtg" },
+            ["wd"] = new[] { "bkvb" },
             // 自定义主动技能
-            ["bpk"] = new string[0],
-            ["Mirror.NetworkManager"] = new[] { "bxac" },
-            ["bsc"] = new[] { "qzf" },
-            // 嵌套类型 dj.PlayerKingData / PlayerKingSkillData 的名字没混淆，按成员检查（映射重建工具不认 "de+X" 这种写法）
-            ["dj"] = new[] { "PlayerKingData", "PlayerKingSkillData", "PlayerKingRelicData", "PlayerKingEquipData" },
-            ["cbx"] = new[] { "bsmm", "cafx", "tch", "tcb" },
-            ["cby"] = new[] { "bsoh", "bsoj", "bsog", "tev", "bsoi" },
-            ["bsb"] = new[]
+            ["bqm"] = new string[0],
+            ["Mirror.NetworkManager"] = new[] { "byvn" },
+            ["btu"] = new[] { "rsf" },
+            // 嵌套类型 dk.PlayerKingData / PlayerKingSkillData 的名字没混淆，按成员检查（映射重建工具不认 "de+X" 这种写法）
+            ["dk"] = new[] { "PlayerKingData", "PlayerKingSkillData", "PlayerKingRelicData", "PlayerKingEquipData" },
+            ["cdx"] = new[] { "buhp", "cced", "tyi", "tyc" },
+            ["cdy"] = new[] { "bujk", "bujm", "bujj", "uav", "bujl" },
+            ["btt"] = new[]
             {
-                "bqhh", "bqib", "bqhy", "bqhj", "bqhg", "cade", "ke8047c95741f44188f28c161ac7711f2", "k08e247265bcb4240a3c442c1c17e6020",
-                "k16072c38393744e7a171f382ae77e129", "kc3d1e204c8dc45c28177ddbf52a2aeef", "k130b5255edd24527ad64312c1ab1f02b",
-                "ke0bf2acb0f814915b4f3627825dba326", "kaa5ccab3d95d4bb8bc78f00783b9f5d4", "bqhm", "bqhs", "bqht", "bqii",
-                "kb6da93adfd584b46bf9f2c41b032fd8d", "lpc", "qzb", "bqhi",
+                "brxq", "bryk", "bryh", "brxs", "brxp", "ccbc", "k0636921b0a4f458184fb3601e9d6bfc5", "k2674dccedecc4bbd85644f1691568004",
+                "k8a3f4d22be43420e8f3f10e2c104c8be", "k83c9fca3c02c4d88a95acc1f7a4ae12b", "k466b9b05c494462b900f24559faddcb7",
+                "k63b7bfca10ee40168d57f49cd3008712", "kc0f806fbbb7940de9a2c9d3daeb9b13a", "brxv", "bryb", "bryc", "bryr",
+                "k74eab15ac5504b2a983137c8647eeea5", "lzo", "rsa", "brxr",
             },
             // 英雄专属技能：buff、重试波次、波次配置、开场界面（被动基类 qp、bff、AttackType、DamageSourceKind 在上面，
             // 字典初始化器里重复的键会让后一条覆盖前一条，这里不能再写一遍）
-            ["boz"] = new[] { "qox" },
+            ["bqa"] = new[] { "rdh" },
             ["Buff无敌"] = new string[0],
-            ["bed"] = new[] { "mah", "maj", "bzqo" },
+            ["bey"] = new[] { "mkz", "mlb", "cbnb" },
             ["SOSpawnConfig"] = new[] { "enemySpawnData" },
             ["RoguelikeEventType"] = new[] { "Roguelike" },
-            ["bxa"] = new[] { "bfpq" },
-            ["bwt"] = new[] { "rzy" },
+            ["bza"] = new[] { "bgmh" },
+            ["byt"] = new[] { "svw" },
             ["PlayerDamageFeedbackKind"] = new string[0],
-            ["RoleModeBase"] = new[] { "addRange", "nfc", "myAnim" },
+            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim" },
             ["ActiveSkillData"] = new[]
             {
                 "tags", "indicator", "castingRange", "range", "cd", "canAuto", "icon",
@@ -150,19 +150,19 @@ namespace DBModKit
             },
             ["SkillTag"] = new[] { "Heal", "Revive", "Shield", "Defense", "Buff", "Summon", "Aura", "Area", "Move", "Control", "Henshin", "Duration" },
             // 英雄皮肤
-            ["cjg"] = new[] { "uwh", "uvz", "uwa", "uvu", "uvr", "uxo" },
-            ["cjm"] = new[] { "uyk" },
-            ["cjr"] = new[] { "vad", "vae", "caiz", "uzy" },
-            ["cjl"] = new[] { "bufl" },
-            ["cjj"] = new[] { "uxv" },
-            ["brb"] = new[] { "qwn" },
-            ["blo"] = new[] { "psl" },
-            ["cjo"] = new[] { "uyx" },
+            ["cli"] = new[] { "vsq", "vsi", "vsj", "vsd", "vsb", "vtx" },
+            ["clo"] = new[] { "vus" },
+            ["clt"] = new[] { "vwl", "vwm", "cchf", "vwg" },
+            ["cln"] = new[] { "bwaw" },
+            ["cll"] = new[] { "vue" },
+            ["bsr"] = new[] { "rph" },
+            ["bmp"] = new[] { "qgx" },
+            ["clq"] = new[] { "vvf" },
             // 皮肤同步：Steam 大厅成员数据
-            ["yd"] = new[] { "bzpu" },
-            ["cb"] = new[] { "dup" },
-            ["cwq"] = new[] { "zdf", "zde", "zcx", "zcy", "zdp" },
-            ["cxf"] = new[] { "zrl" },
+            ["yy"] = new[] { "cbmh" },
+            ["cc"] = new[] { "dws" },
+            ["cys"] = new[] { "zzy", "zzx", "zzq", "zzr", "baai" },
+            ["czh"] = new[] { "baoh" },
             ["WorkshopItemStatus"] = new[] { "publishedFileId", "installed", "heroId", "installFolder" },
             ["LocalWorkshopManifest"] = new[] { "heroId", "title", "heroName", "heroIcon", "author", "contentType", "bundleRelativePath", "bundleAssetName" },
         };
@@ -170,13 +170,13 @@ namespace DBModKit
         // 卡牌保护单独检查。它失败时仅停用卡牌，其他 Mod 继续使用原来的兼容检查。
         private static readonly (string type, string[] members)[] CardRequired =
         {
-            ("dj", new[] { "bfmr", "bfmu", "bzbr", "bzbs", "bfnp", "ech", "ecw", "ede", "edd", "ecf", "ecv" }),
-            ("dj+GameSaveData", new[] { "maxCapacity", "cardCapacityProgressionVersion", "equipCards", "equipCardPresets", "currentEquipCardPresetIndex", "haveCardDataDic" }),
-            ("dj+EquipCardPresetData", new[] { "presetName", "equipCards", "isSaved" }),
-            ("bhn", new[] { "ogj", "ogr", "ogk", "bneg" }),
-            ("bhn+HaveCardData", new[] { "cardId", "haveNum", "curProgress" }),
-            ("cao", new[] { "svb", "svc", "suv", "suw", "svi", "suh", "bfpq" }),
-            ("wl", new[] { "bkjp" }),
+            ("dk", new[] { "bgji", "bgjl", "caxg", "caxh", "bgkg", "eej", "eey", "efg", "eff", "eeh", "eex" }),
+            ("dk+GameSaveData", new[] { "maxCapacity", "cardCapacityProgressionVersion", "equipCards", "equipCardPresets", "currentEquipCardPresetIndex", "haveCardDataDic" }),
+            ("dk+EquipCardPresetData", new[] { "presetName", "equipCards", "isSaved" }),
+            ("bij", new[] { "oqx", "orf", "oqy", "bogq" }),
+            ("bij+HaveCardData", new[] { "cardId", "haveNum", "curProgress" }),
+            ("ccp", new[] { "trc", "trd", "tqw", "tqx", "trj", "tqi", "bgmh" }),
+            ("xf", new[] { "bllk" }),
             ("CardData", new[] { "capacity", "progress" }),
         };
 
@@ -184,10 +184,10 @@ namespace DBModKit
         public static List<string> FindForgingMissing()
         {
             var required = new (string type, string[] members)[] {
-                ("xr", new[] { "lhw", "lhx" }), ("xr+ForgingTier", new[] { "Normal", "Gold" }),
-                ("ccw", new[] { "thw", "tig", "bstx", "bfpq" }),
+                ("yl", new[] { "lsc", "lsd" }), ("yl+ForgingTier", new[] { "Normal", "Gold" }),
+                ("cew", new[] { "udz", "uej", "bupb", "bgmh" }),
                 ("RoguelikeUIData", new[] { "name", "quality", "data" }),
-                ("cl", new[] { "bzax" }), ("wl", new[] { "bkjn" }), ("ve", new[] { "bzoh" }),
+                ("cm", new[] { "cawm" }), ("xf", new[] { "blli" }), ("vy", new[] { "cbkr" }),
                 ("ForgingData", new[] { "type", "isPercent" }),
             };
             var missing = new List<string>();
@@ -237,11 +237,11 @@ namespace DBModKit
             }
 
             // 自动施法和选目标还要核对完整参数与返回类型。
-            var skillUtility = AccessTools.TypeByName("fh");
+            var skillUtility = AccessTools.TypeByName("fi");
             if (skillUtility != null)
             {
-                CheckSignature(skillUtility, "eqw", new[] { "ActiveSkillEnum", "ix", "Int32" }, "Boolean", missing);
-                CheckSignature(skillUtility, "eqx", new[] { "ix", "ActiveSkillData" }, "ga", missing);
+                CheckSignature(skillUtility, "esy", new[] { "ActiveSkillEnum", "jn", "Int32" }, "Boolean", missing);
+                CheckSignature(skillUtility, "etb", new[] { "jn", "Single", "Boolean" }, "gb", missing);
             }
             return missing;
         }

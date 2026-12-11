@@ -5,6 +5,10 @@
 
 [English](#english)
 
+## 0.48 的改动
+
+- **DBModKit 0.48.0 适配游戏 7.22。** 工坊用户请退出游戏并重新运行运行环境条目里的 `install.bat`。压缩包用户可覆盖安装新版「仅插件」包。已验证编译、主菜单启动和 Mod 加载。局内玩法、联机和存档仍待实测。
+
 ## 0.47 的改动
 
 - **DBModKit 0.47.0 适配游戏 7.21。** 工坊用户请退出游戏并重新运行运行环境条目里的 `install.bat`。压缩包用户可覆盖安装新版「仅插件」包。已验证编译、主菜单启动和 Mod 加载。局内玩法、联机和存档仍待实测。
@@ -136,6 +140,10 @@ Hextech 从 0.3.0 直接跳到 0.31.0，中间的 0.4.0–0.8.0 是开发中的�
 
 Changes in each suite release, newest first. Per-mod details are in each mod's `CHANGELOG.en.md` in the source.
 The game version each release supports is listed in the [latest release notes](RELEASE_NOTES.md).
+
+## Changes in 0.48
+
+- **DBModKit 0.48.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files. Verified the build, startup to the main menu, and mod loading. Gameplay, multiplayer, and saves still need testing.
 
 ## Changes in 0.47
 
