@@ -576,8 +576,9 @@ namespace DBModKit
             {
                 var o = kv.Value;
                 if (o == null) continue;
-                // xp.lky：公共物品、自己的物品，或物主允许共享时能捡（服务器 jn.hlj 用同样的判断）
-                output.Add(new LootItem(o.blqs, (int)o.blqu, o.blqw, xp.lky(o), fi.ewj(o.blqu), fi.ewm(o.blqu)));
+                bool coreRelic = IsCoreRelic(o);
+                output.Add(new LootItem(o.blqs, (int)o.blqu, o.blqw, xp.lky(o),
+                    !coreRelic && fi.ewj(o.blqu), fi.ewm(o.blqu), coreRelic));
             }
         }
 
@@ -592,8 +593,33 @@ namespace DBModKit
         // 护符需按键拾取（设置项 IsKeyPickTalisman）；关掉时护符靠碰到自动拾取，按 C 也不捡
         public static bool KeyPickTalisman() => vy.bkky;
 
-        // CmdPickItem 由服务器 jn.hlj 处理：只检查物主，不检查距离，距离要自己限制
-        public static void PickItem(Component p, uint id) => ((jn)p).CmdPickItem(id);
+        private static bool IsCoreRelic(xq item) => item.blqr?.bhlf == true;
+
+        // bxb.sjt：距离 → 拾取权限 → 背包。核心遗物走防守模式的单独奖励流程。
+        public static PickResult TryPickItem(Component p, LootItem item)
+        {
+            var player = (jn)p;
+            var drops = cm.cawr;
+            xq drop = null;
+            drops?.blqm.TryGetValue(item.Id, out drop);
+            var position = drop?.blqw ?? item.Position;
+            bool coreRelic = drop == null ? item.IsCoreRelic : IsCoreRelic(drop);
+            float distance = Distance(player, position);
+            if (coreRelic)
+            {
+                // xp.lkz 和防守服的确认还用同步位置；主机上的模拟角色可能有两个位置。
+                if (distance > Loot.CoreRelicPickRange ||
+                    fi.esx(hz.gkl(player), position) > Loot.CoreRelicPickRange)
+                    return PickResult.TooFar;
+            }
+            if (drops?.blqq != true && !(distance < Loot.PickRange)) return PickResult.TooFar;
+            if (!(drop == null ? item.Pickable : xp.lky(drop))) return PickResult.NotYours;
+
+            bool usesBagSlot = drop == null ? item.UsesBagSlot : !coreRelic && fi.ewj(drop.blqu);
+            if (usesBagSlot && BagCount(player) >= Loot.BagSize) return PickResult.BagFull;
+            player.CmdPickItem(item.Id);
+            return PickResult.Requested;
+        }
 
         public static void PlayPickSound() => cc.dws<AudioManager>()?.dtw("Audio/Battle_Audio/UI/拾取物品", 0.9f);
 
