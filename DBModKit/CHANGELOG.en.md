@@ -1,5 +1,9 @@
 # DBModKit changelog (English)
 
+## Unreleased
+
+- Fatal-hit protection now rounds damage the same way as the game, so a hit that lands on a half point can trigger it when it would otherwise be lethal. Startup checks now cover more of the game interfaces used by shotgun ammo, bombs, Soul Devourer, and forging, helping catch incompatibilities after game updates.
+
 ## 0.48.0
 
 **DBModKit 0.48.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files. Verified the build, startup to the main menu, and mod loading. Gameplay, multiplayer, and saves still need testing.
