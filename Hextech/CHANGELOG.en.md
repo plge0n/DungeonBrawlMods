@@ -1,5 +1,10 @@
 # Hextech changelog (English)
 
+## Unreleased
+
+- Retrying a wave in solo play restores queued Hextech picks and attribute forging from the checkpoint. They can be opened and completed during that shop break once the game's choice panel is free.
+- Build passed. In-game retry behavior remains untested.
+
 ## 0.46.0 (aligned with suite release 0.46)
 No runtime reinstall needed (DBModKit stays at 0.45.0); the Workshop update is enough. In multiplayer everyone needs Hextech 0.46.0.
 
