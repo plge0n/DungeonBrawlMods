@@ -1,5 +1,10 @@
 # DBModKit changelog (English)
 
+## Unreleased
+
+- Fatal-hit protection uses the game's rounding rules when estimating damage. Special damage modifiers and multiplayer synchronization can still affect the accuracy of the estimate.
+- Startup checks cover more of the game interfaces used by fatal-hit protection, shotgun ammo, bombs, Soul Devourer, and forging to catch incompatibilities after game updates.
+
 ## 0.48.0
 
 **DBModKit 0.48.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files. Verified the build, startup to the main menu, and mod loading. Gameplay, multiplayer, and saves still need testing.

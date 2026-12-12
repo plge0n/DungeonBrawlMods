@@ -1025,14 +1025,14 @@ namespace DBModKit
         private static double unsynced;
         private static float unsyncedUntil;
 
-        // iwl(伤害, 类型, 攻击方, 角度, 乘全局倍率, ...)：本地玩家这一下会死（伤害 ≥ 血 + 护盾）时问各个 Mod，有一个要拦就把伤害改成 0。
-        // 估算和 iwl 一致：e 为真时乘 vy.kth()，按 vz.kuu 四舍五入取整；破盾的额外伤害只打护盾，不影响会不会死。
-        // 已经死了不拦：iwr（持续伤害）和 lfr（远端伤害）不查死亡就进 iwl，死后 hp = 0 的任何伤害都会被当成致命
+        // gb.fjb 中本地玩家预估将受到致命伤害时询问各个 Mod，有一个要拦就把伤害改成 0。
+        // 估算使用原生全局倍率和取整；特殊状态、破盾和最低伤害仍由原生结算处理。
+        // gb.fjh（持续伤害）和 jn.hpx（远端伤害）也走这里，已死亡的玩家跳过拦截。
         internal static void SettlePrefix(gb __instance, ref double __0, bool __4)
         {
             if (!Combat.HasLethalGuards || __0 <= 0.0 || __instance.bgwi || (object)__instance != vy.cbkr) return;
             if (GameRaw.Hp(__instance) <= 0 || __instance.cbas == RoleState.Dead) return;
-            double damage = Math.Round(__0 * (__4 ? vy.kth() : 1f));
+            double damage = vz.kuu(__0 * (__4 ? vy.kth() : 1f));
             bool client = !dbw.bywk;
             if (client && Time.time > unsyncedUntil) unsynced = 0;
             double left = GameRaw.Hp(__instance) + GameRaw.Shield(__instance) - (client ? unsynced : 0);

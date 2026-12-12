@@ -32,6 +32,15 @@ dotnet $remap selftest --old ../backup/7.22 --mutate 0.03 # 自测
 - 标 ⚠ 的：分数领先不多，或是等价副本。如果是 Harmony 补丁的目标，要对照反编译代码确认补丁打在被调用的那一个上（诱饵没有调用者）。
 - "提示"里的字符串（`"hp"`、`"cost"` 等反射用的字段名、表格列名）工具找不到所属类型，只有新版里同名成员真的改了名才列出，需要人工确认。
 
+### Compat 复合类型复核
+
+`Compat.cs` 中的 `NestedTypeName` 和 `ListTypeName` 把类型名拆成独立实参，供 Remap 扫描。预览和写回后仍需按 `mapping.tsv` 和新版声明核对以下位置，确认嵌套类型名、泛型实参和参数修饰符：
+
+- `yl.lsc` 和锻造枚举检查共用 `yl.ForgingTier`，一并核对枚举成员 `Normal`、`Gold`。
+- `cew.udz` 的第 4 个参数是 `cew.RefreshActionEvent`，第 7 个是 `List<dk.TeamBuildData>`。
+- `xa.bljw` 的字段类型是 `List<xb>`。
+- `gb.fjb` 的第 9 个参数是 `in boi.Origin`，同步核对 `Hooks.cs` 的 Harmony 查找与 `Compat.cs` 的完整签名。
+
 ## 自测
 `selftest` 把旧版随机重新混淆一遍（改名、打乱顺序、随机改动一部分方法的常量），用标准答案检查准确率，再检查 DBModKit 改写后能否编译。
 在 6.45 上（3 个种子各改动 3% 的方法，另测 1 个种子改动 10%）：DBModKit 用到的 346 个成员全部正确，改写后编译 0 错误；
