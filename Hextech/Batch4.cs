@@ -55,7 +55,7 @@ namespace Hextech
 
         public static void OnHit(HitInfo hit)
         {
-            if (hit.Target == null || !hit.Target.IsAlive) return;
+            if (hit.Target == null || !hit.Target.CanBeCombatTarget) return;
             var me = Game.LocalPlayer;
             if (me == null || hit.Source != me) return;
             float now = Time.time;

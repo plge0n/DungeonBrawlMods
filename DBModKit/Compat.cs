@@ -20,7 +20,7 @@ namespace DBModKit
             ["vy"] = new[] { "cbkr", "bkjq", "bkjs", "bkku", "bkkl", "bkkg", "bkky", "krx", "ksq", "MaxSkillNum", "MaxEquipNum" },
             ["xo"] = new[] { "lid", "blpw", "blpx" },
             ["cm"] = new[] { "cawc", "cawj", "cawk", "cawm", "cawo", "cawr", "cawu" },
-            ["fi"] = new[] { "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq" },
+            ["fi"] = new[] { "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq", "esx" },
             ["bqt"] = new[] { "rir" },
             ["yr"] = new[] { "blwn", "blxa", "ltz" },
             ["fy"] = new[] { "bgtm" },
@@ -39,7 +39,10 @@ namespace DBModKit
             ["wh"] = new[] { "blck" },
             ["boi"] = new[] { "bqfr", "qqy" },
             ["ProgressCombatFact"] = new[] { "Amount", "ShieldDamage", "SkillId", "Active", "Critical", "Normal" },
-            ["RoleState"] = new[] { "Attack", "Dead" },
+            // 存活判定（fix/rest-alive）
+            ["RoleState"] = new[] { "Attack", "Dead", "None" },
+            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim", "nik" },
+
             ["RoleType"] = new[] { "King", "Summon" },
             ["cna"] = new[] { "wfx", "wgh" },
             ["cmy"] = new string[0],
@@ -68,8 +71,10 @@ namespace DBModKit
             ["ClientNetOperation"] = new[] { "OnStartGame", "OnStartRest", "EnemyEnterTip", "OnGameOver" },
             ["RemainsData"] = new[] { "grade", "conditions", "isUnique", "isTeam", "runAcquireLimit", "mapTypes" },
             // 掉落物拾取
-            ["xp"] = new[] { "blqm", "lky" },
-            ["xq"] = new[] { "blqs", "blqt", "blqu", "blqw" },
+            ["xp"] = new[] { "blqm", "lky", "blqq" },
+            ["xq"] = new[] { "blqs", "blqt", "blqu", "blqw", "blqr" },
+            ["ia"] = new[] { "bhlf" },
+            ["hz"] = new[] { "gkl" },
             ["blz"] = new[] { "pto", "bpgp", "bpgq", "bpgu", "pub", "kcefd84e16ca4427e8e6dc04ff97dba26", "kdf628c43e70a40fe85eaae555f9920bd", "k0c06cbab815e4d3492ea653c5b3eeb74" },
             ["AudioManager"] = new[] { "dtw" },
             ["ItemType"] = new[] { "Gold", "Gem", "STRBook", "Active_Book_D", "Passsive_Book_D", "GoldCoinBag_LV1", "Talisman_Roar", "Card_0" },
@@ -137,7 +142,6 @@ namespace DBModKit
             ["bza"] = new[] { "bgmh" },
             ["byt"] = new[] { "svw" },
             ["PlayerDamageFeedbackKind"] = new string[0],
-            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim" },
             ["ActiveSkillData"] = new[]
             {
                 "tags", "indicator", "castingRange", "range", "cd", "canAuto", "icon",
@@ -244,23 +248,6 @@ namespace DBModKit
                 foreach (var member in kv.Value)
                     if (!HasMember(type, member))
                         missing.Add($"{kv.Key}.{member}");
-            }
-
-            // 核心遗物拾取（fix/loot-core-relic）
-            var lootRequired = new (string type, string[] members)[]
-            {
-                ("xq", new[] { "blqr" }),
-                ("ia", new[] { "bhlf" }),
-                ("xp", new[] { "blqq" }),
-                ("hz", new[] { "gkl" }),
-                ("fi", new[] { "esx" }),
-            };
-            foreach (var item in lootRequired)
-            {
-                var type = AccessTools.TypeByName(item.type);
-                if (type == null) missing.Add(item.type);
-                else foreach (string member in item.members)
-                    if (!HasMember(type, member)) missing.Add(item.type + "." + member);
             }
 
             // 自动施法与致命伤害结算。
