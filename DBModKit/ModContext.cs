@@ -432,7 +432,7 @@ namespace DBModKit
         private bool shotgun;
 
         /// <summary>
-        /// 男枪的弹药上限（每次需要时调用 max，可以随属性变化；最少 2、最多 <see cref="Shotgun.Cap"/>）和冲锋装填数（原版 1），
+        /// 男枪的基础弹匣容量（每次刷新时调用 max，可以随属性变化；最少 2、最多 <see cref="Shotgun.Cap"/>，另加原版卡牌加成）和冲锋装填数（原版 1），
         /// 见 <see cref="Shotgun"/>。传 null 恢复原版；卸载时自动恢复。
         /// </summary>
         public void SetShotgunAmmo(Func<int> max, int dashLoad = 1)

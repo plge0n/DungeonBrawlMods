@@ -72,26 +72,12 @@ namespace DBModKit
                 AccessTools.Method(typeof(ceq), "ucp", new[] { typeof(RoguelikeUIData), typeof(int), typeof(bool), typeof(int) }),
                 postfix: nameof(ChoiceIconHooks.CardPostfix));
 
-            // 男枪弹药 bcc：lpz 开始装填、lqb 推进装填、lqc 冲锋、lpx 补满（同签名的其他方法是诱饵）；
-            // PlayerShotgunMode.nhn 每帧（补战术装填）、llk 同步；bww.LateUpdate 弹药条。前 4 个都装上才算可用
+            // 男枪弹药：在原生容量刷新时合并卡牌和 Mod；装填、同步和 UI 都读取同一个容量。
             Shotgun.Available =
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（开始装填）",
-                    AccessTools.Method(typeof(bnc), "qiy", Type.EmptyTypes), prefix: nameof(ShotgunHooks.StartReloadPrefix))
-                && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（装填进度）",
-                    AccessTools.Method(typeof(bnc), "qja", new[] { typeof(float), typeof(float), typeof(float) }), prefix: nameof(ShotgunHooks.AdvanceReloadPrefix))
+                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（容量）",
+                    AccessTools.Method(typeof(PlayerShotgunMode), "qbv", Type.EmptyTypes), prefix: nameof(ShotgunHooks.CapacityPrefix))
                 && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（冲锋）",
-                    AccessTools.Method(typeof(bnc), "qjb", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix))
-                && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（补满）",
-                    AccessTools.Method(typeof(bnc), "qiw", Type.EmptyTypes), prefix: nameof(ShotgunHooks.FillPrefix));
-            if (Shotgun.Available)
-            {
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（战术装填）",
-                    AccessTools.Method(typeof(PlayerShotgunMode), "nhn", Type.EmptyTypes), postfix: nameof(ShotgunHooks.TickPostfix));
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（同步）",
-                    AccessTools.Method(typeof(PlayerShotgunMode), "qbw", Type.EmptyTypes), prefix: nameof(ShotgunHooks.SyncPrefix));
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药条",
-                    AccessTools.Method(typeof(bww), "LateUpdate", Type.EmptyTypes), prefix: nameof(ShotgunHooks.UiPrefix));
-            }
+                    AccessTools.Method(typeof(bnc), "qjb", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix));
 
             // 沙漠死神噬魂一击的溅射：lkt 是强化普攻结算完、清除强化的方法（镜像 Boss 的子类在 GameRaw 里排除）
             // 致命伤害拦截：gb.fjb 是所有伤害最后结算的地方（怪物打本机、jn.hpx 远端伤害都走到这里）

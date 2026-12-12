@@ -912,6 +912,11 @@ namespace Hextech
         // 重试波次：游戏已经把英雄、技能实例还原到快照（被动数值、限时加成也跟着回去了），这里还原自己的记录再重新生效
         private static void Restore()
         {
+            if (disabled || !Plugin.Enabled.Value)
+            {
+                ClearState();
+                return;
+            }
             if (checkpoint == null) return;
             run = checkpoint.Clone();
             Triggers.Clear(revert: false);

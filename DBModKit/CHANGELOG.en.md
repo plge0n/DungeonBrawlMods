@@ -6,6 +6,10 @@
 - Startup checks cover more of the game interfaces used by fatal-hit protection, shotgun ammo, bombs, Soul Devourer, and forging to catch incompatibilities after game updates.
 - Fixed the mod pickup API blocking core relic pickup with a full bag in Defense mode on game version 7.22. You can pick up your core relic within 2.5 meters with a full bag.
 - Mods can identify Defense mode core relic rewards and leave them for players to compare, browse, and claim manually.
+- Fixed the Shotgun hero's expanded magazine reverting to the vanilla limit. The mod can set a base capacity of up to 12 shells, with vanilla magazine cards adding to that total. While the expansion is active, raising capacity adds empty slots and lowering it trims ammo to the new limit. Tactical reload fills the combined capacity.
+- The ammo bar updates its shell slots when capacity changes, avoiding repeated rebuilds and overlapping shells. Disabling or hot-unloading the expansion mod restores vanilla capacity with any magazine card bonuses.
+- When a multiplayer run starts, Hextech stays disabled by default if a player is missing DBModKit or uses a different runtime version or a different set of gameplay mods. The host can allow mixed setups on DBStudio's Mod page. Once allowed, teammates on game version 7.22 can see firing and reload animations through the game's built-in sync.
+- In-game testing is pending. We're waiting for playtester feedback on reloads, the ammo bar, and multiplayer.
 
 ## 0.48.0
 

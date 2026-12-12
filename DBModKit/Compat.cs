@@ -280,32 +280,25 @@ namespace DBModKit
             CheckSignature("UnityEngine.Resources", "Load", new[] { "System.String", "System.Type" }, "UnityEngine.Object", missing, isStatic: true);
 
             // 角色模式与网络控制权。
-            CheckField("gb", "roleModeBase", "RoleModeBase", missing);
             CheckField("PlayerModeBase", "playerBase", "jn", missing);
             var authority = AccessTools.TypeByName("dbd")?.GetProperty("ccqj", DeclaredMembers | BindingFlags.Instance);
             if (authority?.PropertyType != typeof(bool) || authority.GetGetMethod() == null)
                 missing.Add("dbd.ccqj (System.Boolean 属性，需公开可读)");
 
-            // 男枪弹药、同步与弹药条。
-            CheckSignature("bnc", "qiy", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("bnc", "qiz", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("bnc", "qja", new[] { "System.Single", "System.Single", "System.Single" }, "System.Boolean", missing);
-            CheckSignature("bnc", "qjb", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("bnc", "qiw", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("gb", "fmq", new[] { "System.Int32" }, "System.Boolean", missing);
-            CheckSignature("PlayerShotgunMode", "nhn", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("PlayerShotgunMode", "qbw", Array.Empty<string>(), "System.Void", missing);
-            CheckSignature("bww", "LateUpdate", Array.Empty<string>(), "System.Void", missing);
+            // 男枪容量与弹药（fix/shotgun-capacity）
+            CheckSignature("PlayerShotgunMode", "qbv", Array.Empty<string>(), "System.Void", missing);
             CheckField("PlayerShotgunMode", "bpob", "bnc", missing);
-            CheckField("PlayerShotgunMode", "bpoj", "System.Single", missing);
-            CheckField("PlayerShotgunMode", "tacticalReloadDelay", "System.Single", missing);
-            CheckField("PlayerShotgunMode", "bpop", "System.Int32", missing);
-            CheckField("bnc", "<bpwl>k__BackingField", "System.Int32", missing);
-            CheckField("bnc", "<bpwm>k__BackingField", "System.Boolean", missing);
-            CheckField("bnc", "<bpwn>k__BackingField", "System.Single", missing);
-            CheckField("bww", "bsqr", "UnityEngine.RectTransform", missing);
-            CheckField("bww", "bsqt", "UnityEngine.UI.Image[]", missing);
-            CheckField("bww", "bsqu", "UnityEngine.UI.Image[]", missing);
+            CheckSignature("bnc", "qit", new[] { "System.Int32", "System.Boolean" }, "System.Void", missing);
+            CheckSignature("bnc", "qjb", Array.Empty<string>(), "System.Void", missing);
+            CheckSignature("bnc", "qjc", new[] { "System.Int32", "System.Boolean" }, "System.Void", missing);
+            var ammoType = AccessTools.TypeByName("bnc");
+            foreach (var name in new[] { "bpwk", "bpwl" })
+            {
+                var property = ammoType?.GetProperty(name, DeclaredMembers | BindingFlags.Instance);
+                if (property?.PropertyType != typeof(int) || property.GetGetMethod() == null)
+                    missing.Add($"bnc.{name} (System.Int32 属性，需公开可读)");
+            }
+            CheckSignature("ri", "jof", new[] { "PlayerShotgunMode" }, "System.Int32", missing, isStatic: true);
 
             // 技能形态：撕咬成长、炸弹初始化与噬魂一击。
             var biteGrowth = AccessTools.TypeByName("jn")?.GetProperty("cbfm", DeclaredMembers | BindingFlags.Instance);
