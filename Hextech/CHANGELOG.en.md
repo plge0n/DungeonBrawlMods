@@ -1,13 +1,12 @@
 # Hextech changelog (English)
 
-## Unreleased
+## 0.49.0
 
-- Turning off Hextech mid-run now keeps it disabled through wave retries and later waves. Turning it back on takes effect from the next run.
-- Cannon and its prismatic upgrade can grant a base magazine capacity of up to 12 shells, plus vanilla magazine card bonuses. When critical damage crosses a threshold, raising capacity adds empty slots and lowering it trims ammo to the new limit.
-- For Hextech to activate at the start of a multiplayer run, players need the same DBModKit version and matching gameplay content by default. The host can allow mixed setups on DBStudio's Mod page.
-- In-run and multiplayer playtesting is pending.
-- Retrying a wave in solo play restores queued Hextech picks and attribute forging from the checkpoint. They can be opened and completed during that shop break once the game's choice panel is free.
-- Build passed. In-game retry behavior remains untested.
+- After a solo wave retry returns you to the shop, queued Hextech picks and attribute forging open during the same break once the game's choice panel is free.
+- Turning off Hextech mid-run keeps it off through retries and later waves. Turning it back on takes effect next run.
+- The Shotgun hero's Cannon and its prismatic upgrade have a base capacity cap of 12 shells, plus vanilla magazine card bonuses. When critical damage crosses a threshold, increasing capacity adds empty slots and decreasing it trims excess ammo.
+- Gold donations, Juice Box, and other break effects can recognize living teammates. Combat effects such as Slow Cook, Clothesline, and Echo check the combat state before triggering.
+- Requires DBModKit 0.49.0. Multiplayer requires matching versions and gameplay content by default. The host can allow mixed setups on DBStudio's Mod page. These changes still need in-match testing.
 
 ## 0.46.0 (aligned with suite release 0.46)
 No runtime reinstall needed (DBModKit stays at 0.45.0); the Workshop update is enough. In multiplayer everyone needs Hextech 0.46.0.

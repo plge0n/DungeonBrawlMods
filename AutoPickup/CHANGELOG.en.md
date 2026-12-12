@@ -1,8 +1,9 @@
 # AutoPickup changelog (English)
 
-## Unreleased
+## 0.49.0
 
-- AutoPickup skips core relic rewards in Defense mode so you can compare the options, switch pages, and claim your choice manually.
+- AutoPickup leaves Defense mode core relic rewards for you to compare, browse, and claim manually. Ordinary relics still follow your pickup settings.
+- Requires DBModKit 0.49.0. Pickup behavior still needs in-match testing.
 
 ## 0.1.0
 - First release: automatically picks up drops within 5 m during combat (yours, shared ones, teammates' shared drops), same as pressing C
