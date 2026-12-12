@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DBStudio
 {
-    // 执行玩法包里的规则。只在玩法包生效（单人）时执行；停用时撤销规则加过的属性
+    // 执行玩法包里的规则。只在玩法包生效时执行；停用时撤销规则加过的属性
     internal static class RuleEngine
     {
         // 冷却、持续时间都用游戏时间：暂停时一起停
@@ -63,7 +63,7 @@ namespace DBStudio
                 foreach (var b in savedBonuses)
                     bonuses.Add(new StatBonus { Str = b.Str, Agi = b.Agi, Sta = b.Sta, Attack = b.Attack,
                         Until = b.Until + shift, Rule = b.Rule });
-                if (!Packs.IsActive && !Packs.Pending) RemoveBonuses();
+                if (!Packs.IsActive) RemoveBonuses();
             };
         }
 
@@ -92,7 +92,6 @@ namespace DBStudio
         private static void Tick()
         {
             var p = Game.LocalPlayer;
-            if (Packs.Pending && Multiplayer.GameplayAllowed) return;
             if (!Packs.IsActive || p == null)
             {
                 // 停用（比如有人进了房间）时把加过的属性撤掉
@@ -113,7 +112,7 @@ namespace DBStudio
                 Apply(p, bonuses[i], -1);
                 bonuses.RemoveAt(i);
             }
-            foreach (var rule in Packs.Current.Rules)
+            foreach (var rule in Packs.Runtime.Rules)
             {
                 if (!rule.Enabled || rule.Trigger != Trigger.Interval || AugmentEngine.IsLocked(rule)) continue;
                 var s = StateOf(rule);
@@ -131,7 +130,7 @@ namespace DBStudio
             if (!Packs.IsActive) return;
             var p = Game.LocalPlayer;
             if (p == null) return;
-            foreach (var rule in Packs.Current.Rules.ToArray())
+            foreach (var rule in Packs.Runtime.Rules.ToArray())
                 if (rule.Enabled && Matches(rule.Trigger, e) && !AugmentEngine.IsLocked(rule))
                     TryFire(rule, p, e);
         }

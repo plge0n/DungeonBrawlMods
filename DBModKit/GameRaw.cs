@@ -2326,6 +2326,21 @@ namespace DBModKit
         // 本地玩家当前的雷电模式（变身中、不是雷电时为 null）
         public static object ThunderMode(Component p) => ((gb)p).cbau as PlayerThunderMode;
 
+        // 快照独立保留写入前的值。重试时注册可能已撤销，不能再从当前上限倒推。
+        public static Action CaptureThunderUndo(object target)
+        {
+            if (!(target is PlayerThunderMode mode) || mode == null) return null;
+            int index = thunderTouched.FindIndex(t => ReferenceEquals(t.mode.Target, mode));
+            if (index < 0) return null;
+            int original = thunderTouched[index].original;
+            return () =>
+            {
+                if (mode == null) return;
+                thunderTouched.RemoveAll(t => ReferenceEquals(t.mode.Target, mode));
+                maxOrbCount(mode) = original;
+            };
+        }
+
         public static void SetThunderOrbs(object target, int extra)
         {
             if (maxOrbCount == null)

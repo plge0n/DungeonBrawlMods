@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Hextech
 {
-    // 第三批里不用存进重试快照的效果：慢炖、无休恢复、神秘拳、自动施放、俯冲轰炸。
+    // 第三批里不用存进重试快照的效果：慢炖、无休恢复、神秘拳、俯冲轰炸。
     // 任务计数、属性互转要跟着重试波次还原，放在 Engine 的 Run 里
     internal static class Batch3
     {
@@ -20,7 +20,11 @@ namespace Hextech
         private static bool hasPos;
         private static float moved;
         // 自动施放：已经开过一次的技能实例（同一个实例被玩家关掉就不再开；换了新实例、或者离开技能栏再回来时再开一次）
-        private static readonly HashSet<SkillSlot> autoSeen = new HashSet<SkillSlot>();
+        private static readonly AutoCastHistory<SkillSlot> autoSeen = new AutoCastHistory<SkillSlot>();
+
+        public static void SwitchedOff(SkillSlot slot) => autoSeen.SwitchedOff(slot);
+
+        public static Action CaptureAutoCast() => autoSeen.Capture();
 
         private static bool Has(string id) => Engine.Has(id);
 
@@ -56,10 +60,10 @@ namespace Hextech
                     // 技能栏重排时游戏会把离开的技能的自动释放关掉：不在栏上就忘掉它，回到栏上再开
                     if (!slot.IsOnSkillBar)
                     {
-                        autoSeen.Remove(slot);
+                        autoSeen.Leave(slot);
                         continue;
                     }
-                    if (autoSeen.Add(slot)) slot.SetAutoCast(true);
+                    autoSeen.Visit(slot, s => s.IsAutoCastOn, s => s.SetAutoCast(true));
                 }
             }
         }
@@ -85,9 +89,7 @@ namespace Hextech
         // 停用、卸载时：关掉 Hextech 打开过、现在还开着的自动释放
         public static void Revert()
         {
-            foreach (var slot in autoSeen)
-                if (slot.IsAutoCastOn) slot.SetAutoCast(false);
-            autoSeen.Clear();
+            autoSeen.Revert(s => s.IsAutoCastOn, (s, original) => s.SetAutoCast(original));
         }
 
         // 神秘拳：自己的普攻命中时减所有主动技能的剩余冷却

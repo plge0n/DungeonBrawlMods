@@ -9,9 +9,9 @@
 
 - **DBModKit 0.50.0 适配游戏 7.23。**
 - **DBModKit 0.50.0** SmartMove 现在按战马前、后蹄的完整攻击角度避让，横扫角度不变。拾取先按游戏规则检查归属，掉落消失后不再发送请求。新增防守波次、真人名单、击杀归属和扣蓝后返还接口。
-- **Hextech 0.50.0** 防守模式下，魔法飞弹、飞剑等追加技能按防守模式的规则施放。慢炖、兴奋和每波计数跟随防守波次，抽卡排除无法兑现的休息奖励。队友卡只选真人。关闭总开关后，重试不会带回加成，卸载也不会重复扣属性。回流在扣蓝后按实扣值返还。
+- **Hextech 0.50.0** 防守模式下，魔法飞弹、飞剑等追加技能按防守模式的规则施放。慢炖、兴奋和每波计数跟随防守波次，抽卡排除无法兑现的休息奖励。选取队友时使用真人名单。「防御策略」和「神圣干预」沿用游戏的范围护盾，范围内的友方分身也会获得护盾。关闭后重试时，按快照撤销雷球上限加成和海克斯打开的自动释放，保留玩家原先开启的自动释放。卸载时避免重复扣属性。回流在扣蓝后按实扣值返还。
 - **DamageMeter 0.50.0** 防守换波时清空本波统计，保留整局数据。个人击杀只算自己打死的敌人。队伍列表排除分身和镜像 Boss，猴王分身的伤害计入本体，找不到本体时忽略。
-- **DBStudio 0.50.0** 重试回到快照时的规则冷却、属性加成和强化选择。联机编辑玩法包后先暂停应用，重新核对房间设置后才生效。防守模式添加受限遗物会区分成功、失败和等待服务器批准。
+- **DBStudio 0.50.0** 重试回到快照时的规则冷却、属性加成和强化选择。联机局内修改数值、规则、强化、开关或恢复原版，只保存设置。本局沿用已确认的玩法包，下局通过房间检查后才应用改动。单人编辑立即应用，已有技能实例仍按游戏原有时机更新。防守模式添加受限遗物会区分成功、失败和等待服务器批准。
 - **SmartSkill 0.50.0** 撕咬只用主目标的命中校准斩杀伤害，避免溅射拉低估算值。
 
 仅做离线检查和主菜单加载检查，以上修复没有进局或联机实测。
@@ -170,9 +170,9 @@ The game version each release supports is listed in the [latest release notes](R
 
 - **DBModKit 0.50.0 supports game version 7.23.**
 - **DBModKit 0.50.0** SmartMove uses the full front and rear hoof arcs without changing sweep angles. Pickup follows the game’s ownership checks and skips vanished loot. New APIs cover Defense waves, human players, kill credit and refunds after mana payment.
-- **Hextech 0.50.0** Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally cards target human players. Disabling Hextech removes bonuses once, including after retries. Mana refunds use the amount actually spent.
+- **Hextech 0.50.0** Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally selection uses the human player roster. The native area shields from Defensive Maneuvers and Divine Intervention also cover nearby allied clones. On retry with Hextech disabled, the checkpoint tracks the original orb cap and which auto-cast settings Hextech enabled. Skills already set to auto-cast by the player stay on. Unloading avoids a second stat deduction. Mana refunds use the amount actually spent.
 - **DamageMeter 0.50.0** Defense wave changes reset wave totals and keep run totals. Personal kills exclude teammates’ kills. The roster excludes clones and mirror bosses. Monkey King clone damage counts toward its owner when the owner can be identified.
-- **DBStudio 0.50.0** Retries restore rule cooldowns, attribute records and augment picks. Multiplayer pack edits wait for a fresh room check before taking effect. Adding a restricted Defense relic shows success, failure or pending server approval.
+- **DBStudio 0.50.0** Retries restore rule cooldowns, attribute records and augment picks. In multiplayer, edits to values, rules, augments and the pack switch, including resets to defaults, are saved for the next run and require a fresh room check. The current run keeps its approved pack. Solo edits apply immediately, though existing skills still follow the game's own refresh timing. Adding a restricted Defense relic shows success, failure or pending server approval.
 - **SmartSkill 0.50.0** Bite uses only primary hits to calibrate lethal damage, so weaker splash hits no longer lower the estimate.
 
 Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.

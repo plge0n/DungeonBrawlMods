@@ -71,6 +71,7 @@ namespace Hextech
         private static ModContext mod;
         private static Run run = new Run();
         private static Run checkpoint;
+        private static System.Action checkpointThunderUndo, restoreAutoCast;
         private static bool reverted, checkpointReverted, checkpointPassive;
         // 专属技能暂不支持（没有参数的被动等）时 profile 为 null，只抽通用卡
         private static SkillProfile profile;
@@ -107,6 +108,8 @@ namespace Hextech
             mod.OnBattleEnded(() =>
             {
                 Hud.RemoveAll();
+                checkpointThunderUndo = restoreAutoCast = null;
+                Batch3.Reset();
                 Triggers.Clear(revert: false);
                 appliedPassive = null;
                 profile = null;
@@ -120,6 +123,7 @@ namespace Hextech
             mod.OnSkillCast(OnAnyCast);
             mod.OnHit(Triggers.OnHit);
             mod.OnHit(Batch3.OnHit);
+            mod.OnAutoCastSwitchedOff(Batch3.SwitchedOff);
             mod.OnHit(Batch4.OnHit);
             mod.OnLethalDamage(d => Active && Batch4.OnLethal(d));
             mod.OnCheckpointSaved(() =>
@@ -127,6 +131,8 @@ namespace Hextech
                 checkpoint = run.Clone();
                 checkpointReverted = reverted;
                 checkpointPassive = appliedPassive != null;
+                checkpointThunderUndo = mod.CaptureThunderUndo();
+                restoreAutoCast = Batch3.CaptureAutoCast();
             });
             mod.OnCheckpointRestored(Restore);
             mod.OnUpdate(Tick);
@@ -149,6 +155,7 @@ namespace Hextech
             mod.RunLog.Info("时机", "海克斯回合", ("总波数", total), ("次数", run.Rounds),
                 ("遗物回合", string.Join(",", relics)), ("目标波次", string.Join(",", run.TargetWaves)));
             checkpoint = null;
+            checkpointThunderUndo = restoreAutoCast = null;
             profile = null;
             heroSkill = null;
             started = disabled = blocked = reverted = false;
@@ -945,8 +952,9 @@ namespace Hextech
             inWave = false;
             openAt = forgeAt = Time.unscaledTime + IdleDelay;
             Triggers.Clear(revert: false);
-            // 游戏把技能实例的字段写回快照（自动释放回到关），实例不换：自动施放要重新开；无休恢复的位置重新记
+            // 原生写回技能实例及自动释放标志。清理当前波的临时状态后，恢复保存时的归属。
             Batch3.Reset();
+            restoreAutoCast?.Invoke();
             Batch4.Reset();
             excitedOn = false;
             if (disabled || !Plugin.Enabled.Value || reverted)
@@ -955,6 +963,7 @@ namespace Hextech
                 // 关开关前的快照会把已撤销的属性带回来，关开关后拍的则不能再扣。
                 if (checkpointPassive && profile != null) appliedPassive = profile.BaseValues;
                 RevertAll();
+                checkpointThunderUndo?.Invoke();
                 return;
             }
             appliedPassive = null;

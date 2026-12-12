@@ -39,6 +39,10 @@ namespace DBModKit
             else Log.Warning("锻造自动选择停用：" + string.Join("，", forgeMissing));
             if (Forging.ChoiceAvailable) Log.Info("锻造自动选择：档次与选择补丁已安装（原生开窗后确认）");
 
+            TryPatch(harmony, typeof(AutoCastHooks), "自动释放开关通知",
+                AccessTools.Method(typeof(btt), "rsa", Type.EmptyTypes),
+                postfix: nameof(AutoCastHooks.AfterSwitch));
+
             AutoCast.Available =
                 TryPatch(harmony, typeof(AutoCastHooks), "自动释放决策",
                     AccessTools.Method(typeof(fi), "esy", new[] { typeof(ActiveSkillEnum), typeof(jn), typeof(int) }),
@@ -462,6 +466,14 @@ namespace DBModKit
     // fi.etb(jn, float, bool)：fi.esy 用计算后的施法距离选目标
     internal static class AutoCastHooks
     {
+        internal static event Action<SkillSlot> SwitchedOff;
+
+        internal static void AfterSwitch(btt __instance)
+        {
+            if (!__instance.bryk)
+                Safe.InvokeEach(SwitchedOff, nameof(SwitchedOff), SkillSlot.Wrap(__instance));
+        }
+
         [ThreadStatic] private static (AutoCastVerdict Verdict, bool SelfCastable)? current;
 
         internal struct State

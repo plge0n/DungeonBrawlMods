@@ -274,6 +274,8 @@ namespace DBModKit
             CheckSignature("jn", "gzo", new[] { "System.Int32" }, "System.Void", missing);
 
             // 自动施法与致命伤害结算。
+            CheckSignature("btt", "rsa", Array.Empty<string>(), "System.Void", missing);
+            CheckField("btt", "bryk", "System.Boolean", missing);
             CheckSignature("fi", "esy", new[] { "ActiveSkillEnum", "jn", "System.Int32" }, "System.Boolean", missing, isStatic: true);
             CheckSignature("fi", "etb", new[] { "jn", "System.Single", "System.Boolean" }, "gb", missing, isStatic: true);
             CheckSignature("vy", "kth", Array.Empty<string>(), "System.Single", missing, isStatic: true);

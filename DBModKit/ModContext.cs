@@ -152,6 +152,13 @@ namespace DBModKit
             AddCleanup(() => ModEvents.Update -= handler);
         }
 
+        /// <summary>原生技能开关从开切到关时通知，包括通过技能栏调用 SetAutoCast(false)。</summary>
+        public void OnAutoCastSwitchedOff(Action<SkillSlot> handler)
+        {
+            AutoCastHooks.SwitchedOff += handler;
+            AddCleanup(() => AutoCastHooks.SwitchedOff -= handler);
+        }
+
         public void OnBattleStarted(Action handler)
         {
             ModEvents.BattleStarted += handler;
@@ -474,6 +481,9 @@ namespace DBModKit
             SkillFormsCleanup();
             SkillForms.SetThunder(Metadata.Name, extra);
         }
+
+        /// <summary>保存本 Mod 参与修改的雷球上限原值。原生重试后先撤销注册再调用，未写入时返回 null。</summary>
+        public Action CaptureThunderUndo() => SkillForms.CaptureThunderUndo(Metadata.Name);
 
         /// <summary>设置沙漠死神噬魂一击的溅射（见 <see cref="SoulDevourer"/>），传 null 取消；卸载时自动取消。</summary>
         public void SetSoulSplash(SoulSplash splash)
