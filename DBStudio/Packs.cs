@@ -71,12 +71,13 @@ namespace DBStudio
             if (field == null) row.Clear();
             else row.Remove(field);
             if (row.Count == 0) rows.Remove(key);
+            if (rows.Count == 0) Current.Values.Remove(table);
             ValuesChanged();
         }
 
         public static void ResetAll()
         {
-            foreach (var rows in Current.Values.Values) rows.Clear();
+            Current.Values.Clear();
             ValuesChanged();
         }
 
@@ -169,7 +170,17 @@ namespace DBStudio
                 context.RetractGameplay();
                 return;
             }
-            string json = JsonConvert.SerializeObject(new { Current.Values, Current.Rules, Current.Augments, Current.Offer });
+            // 旧包可能存有空行或空表。只对有效改动排序，规则和强化保留玩家设置的顺序。
+            var values = new SortedDictionary<DataTable, SortedDictionary<string, SortedDictionary<string, double>>>();
+            foreach (var table in Current.Values)
+            {
+                var rows = new SortedDictionary<string, SortedDictionary<string, double>>(System.StringComparer.Ordinal);
+                foreach (var row in table.Value)
+                    if (row.Value != null && row.Value.Count > 0)
+                        rows[row.Key] = new SortedDictionary<string, double>(row.Value, System.StringComparer.Ordinal);
+                if (rows.Count > 0) values[table.Key] = rows;
+            }
+            string json = JsonConvert.SerializeObject(new { Values = values, Current.Rules, Current.Augments, Current.Offer });
             uint hash = 2166136261;
             foreach (char c in json)
                 hash = (hash ^ c) * 16777619;

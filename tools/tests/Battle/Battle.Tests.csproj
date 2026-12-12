@@ -6,7 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Remove="@(Reference)" />
+    <Compile Include="../../../DBModKit/SkillForms.cs" Link="SkillForms.cs" />
     <Compile Include="../../../DBModKit/BattleMath.cs" Link="BattleMath.cs" />
+    <Compile Include="../../../Hextech/ThunderCheckpoint.cs" Link="ThunderCheckpoint.cs" />
     <Compile Include="../../../Hextech/AutoCastHistory.cs" Link="AutoCastHistory.cs" />
     <Compile Include="../../../DBStudio/Packs.cs" Link="Packs.cs" />
     <Reference Include="Newtonsoft.Json" HintPath="$(MSBuildToolsPath)/Newtonsoft.Json.dll" />

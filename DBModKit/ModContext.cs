@@ -110,7 +110,12 @@ namespace DBModKit
             {
                 // 联机握手按 GUID 找版本；onLoad 里注册的技能、变体都算这个 Mod 的
                 Multiplayer.AddMod(ctx.Metadata.GUID, ctx.Metadata.Name, ctx.Metadata.Version.ToString());
-                ctx.AddCleanup(() => Multiplayer.RemoveMod(ctx.Metadata.GUID));
+                ctx.AddCleanup(() =>
+                {
+                    // 热重载时，新实例可能已接管同一 GUID 的版本和玩法声明。
+                    if (All.TryGetValue(ctx.Metadata.GUID, out var current) && ReferenceEquals(current, ctx))
+                        Multiplayer.RemoveMod(ctx.Metadata.GUID);
+                });
                 onLoad(ctx);
                 ctx.Loaded = true;
                 logger.LogInfo($"{ctx.Metadata.Name} {ctx.Metadata.Version} 已加载");

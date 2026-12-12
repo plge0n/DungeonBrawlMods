@@ -83,7 +83,7 @@ These are implemented and compile, but haven't been fully verified in the game y
 - **DBModKit 0.50.0** SmartMove uses the full front and rear hoof arcs without changing sweep angles. Pickup follows the game’s ownership checks and skips vanished loot. New APIs cover Defense waves, human players, kill credit and refunds after mana payment.
 - **Hextech 0.50.0** Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally selection uses the human player roster. The native area shields from Defensive Maneuvers and Divine Intervention also cover nearby allied clones. On retry with Hextech disabled, the checkpoint tracks the original orb cap and which auto-cast settings Hextech enabled. Skills already set to auto-cast by the player stay on. Unloading avoids a second stat deduction. Mana refunds use the amount actually spent.
 - **DamageMeter 0.50.0** Defense wave changes reset wave totals and keep run totals. Personal kills exclude teammates’ kills. The roster excludes clones and mirror bosses. Monkey King clone damage counts toward its owner when the owner can be identified.
-- **DBStudio 0.50.0** Retries restore rule cooldowns, attribute records and augment picks. In multiplayer, edits to values, rules, augments and the pack switch, including resets to defaults, are saved for the next run and require a fresh room check. The current run keeps its approved pack. Solo edits apply immediately, though existing skills still follow the game's own refresh timing. Adding a restricted Defense relic shows success, failure or pending server approval.
+- **DBStudio 0.50.0** Retries restore rule cooldowns, attribute records and augment picks. In multiplayer, unless DBStudio is hot-reloaded, the current run keeps its approved pack. Changes to values, rules, augments and the pack switch, including resets to defaults, apply next run after a fresh room check. Empty tables no longer affect pack comparisons after a reset. Solo edits apply immediately, though existing skills still follow the game's own refresh timing. Adding a restricted Defense relic shows success, failure or pending server approval.
 - **SmartSkill 0.50.0** Bite uses only primary hits to calibrate lethal damage, so weaker splash hits no longer lower the estimate.
 
 Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
@@ -117,6 +117,8 @@ Version 0.50 supports game version 7.23. The build passed and all mods loaded at
 | SmartSkill execute prediction | The "killable enemies >=" condition for 处决 / 点金术 / 撕咬 and its hit-based calibration |
 
 ## Known issues
+
+- **DBStudio hot reload for developers.** Using ScriptEngine to reload DBStudio during a multiplayer run may apply saved edits in that same run. Wait until the run ends before reloading. This has not been tested in multiplayer.
 
 - **Shotgun capacity cap.** Base capacity caps at 12 shells. Vanilla magazine card bonuses can raise the total further.
 - **Fatal-hit protection.** Rounding follows the game's rules. Damage is still an estimate, and special damage modifiers and multiplayer sync can affect the outcome.

@@ -12,7 +12,7 @@ namespace DBStudio
 
 namespace DBModKit
 {
-    internal enum DataTable { Skill }
+    internal enum DataTable { Skill, Hero }
     internal class JsonConfig<T> where T : new()
     {
         public T Data = new();
@@ -27,6 +27,8 @@ namespace DBModKit
     }
     internal class ModContext
     {
+        public Action CaptureThunderUndo() => SkillForms.CaptureThunderUndo("Hextech");
+        public void SetThunderOrbs(int extra) => SkillForms.SetThunder("Hextech", extra);
         public Action Start, End, Tick;
         public string Fingerprint;
         public JsonConfig<T> LoadJson<T>(string path) where T : new() => new();

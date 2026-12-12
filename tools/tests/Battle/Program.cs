@@ -61,8 +61,66 @@ Revert();
 Check("rapid manual off/on before checkpoint preserved on retry", flags[0]);
 
 var mod = new ModContext();
+foreach (var (card, bonus, expected) in new[] { ("雷暴", 2, 12), ("万雷", 4, 14), ("雷神", 8, 18) })
+{
+    SkillForms.SetThunder("Hextech", bonus);
+    int snapshot = GameRaw.Limit;
+    var undo = Hextech.ThunderCheckpoint.Capture(mod);
+    Check(card + " 10 -> " + expected, snapshot == expected && undo != null);
+    GameRaw.Transformed = true;
+    UnityEngine.Time.unscaledTime += 2;
+    SkillForms.Tick();
+    Check(card + " transformation clears original", GameRaw.Limit == 10 && SkillForms.CaptureThunderUndo("Hextech") == null);
+    GameRaw.Transformed = false;
+    GameRaw.Limit = snapshot;
+    undo();
+    SkillForms.SetThunder("Hextech", bonus);
+    Check(card + " retry -> " + expected, GameRaw.Limit == expected);
+    SkillForms.SetThunder("Hextech", 0);
+    Check(card + " disable -> 10", GameRaw.Limit == 10);
+}
+SkillForms.SetThunder("Other", 6);
+SkillForms.SetThunder("Hextech", 4);
+var restoreThunder = Hextech.ThunderCheckpoint.Capture(mod);
+SkillForms.SetThunder("Hextech", 8);
+GameRaw.Limit = 16;
+restoreThunder();
+SkillForms.SetThunder("Hextech", 4);
+Check("retry uses largest bonus across mods", GameRaw.Limit == 16);
+SkillForms.SetThunder("Other", 0);
+Check("restored card survives other mod removal", GameRaw.Limit == 14);
+SkillForms.SetThunder("Hextech", 0);
+
 Game.IsSolo = true;
 Packs.Init(mod);
+var empty = mod.Fingerprint;
+Packs.Set(DataTable.Skill, "bite", "damage", 25);
+Check("edit changes fingerprint", mod.Fingerprint != empty);
+Packs.Reset(DataTable.Skill, "bite", "damage");
+Check("last field reset restores fingerprint", Packs.Current.Values.Count == 0 && mod.Fingerprint == empty);
+foreach (var table in new[] { DataTable.Skill, DataTable.Hero })
+{
+    Packs.Current.Values[table] = new();
+    Packs.MarkDirty();
+    Check("legacy empty " + table + " table equals {}", mod.Fingerprint == empty);
+    Packs.Current.Values[table]["unused"] = new();
+    Packs.MarkDirty();
+    Check("empty " + table + " row ignored", mod.Fingerprint == empty);
+    Packs.ResetAll();
+}
+Packs.Set(DataTable.Skill, "bite", "damage", 25);
+Packs.Set(DataTable.Skill, "bite", "range", 2);
+Packs.Set(DataTable.Skill, "bomb", "damage", 35);
+Packs.Set(DataTable.Hero, "521", "hp", 100);
+var ordered = mod.Fingerprint;
+Packs.ResetAll();
+Check("reset all restores fingerprint", Packs.Current.Values.Count == 0 && mod.Fingerprint == empty);
+Packs.Set(DataTable.Hero, "521", "hp", 100);
+Packs.Set(DataTable.Skill, "bomb", "damage", 35);
+Packs.Set(DataTable.Skill, "bite", "range", 2);
+Packs.Set(DataTable.Skill, "bite", "damage", 25);
+Check("table, row and field order independent", mod.Fingerprint == ordered);
+Packs.ResetAll();
 Packs.Set(DataTable.Skill, "bite", "damage", 24.6);
 Packs.Current.Rules.Add(new Rule { Count = 3 });
 Packs.Current.Augments.Add(new Augment { Rules = { "old" } });

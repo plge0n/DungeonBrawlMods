@@ -131,7 +131,7 @@ namespace Hextech
                 checkpoint = run.Clone();
                 checkpointReverted = reverted;
                 checkpointPassive = appliedPassive != null;
-                checkpointThunderUndo = mod.CaptureThunderUndo();
+                checkpointThunderUndo = ThunderCheckpoint.Capture(mod);
                 restoreAutoCast = Batch3.CaptureAutoCast();
             });
             mod.OnCheckpointRestored(Restore);
@@ -957,13 +957,14 @@ namespace Hextech
             restoreAutoCast?.Invoke();
             Batch4.Reset();
             excitedOn = false;
+            // 原生已经写回强化后的上限。两条路径都先还原，开启时再由 Apply 按快照卡牌注册。
+            checkpointThunderUndo?.Invoke();
             if (disabled || !Plugin.Enabled.Value || reverted)
             {
                 disabled = true;
                 // 关开关前的快照会把已撤销的属性带回来，关开关后拍的则不能再扣。
                 if (checkpointPassive && profile != null) appliedPassive = profile.BaseValues;
                 RevertAll();
-                checkpointThunderUndo?.Invoke();
                 return;
             }
             appliedPassive = null;
