@@ -79,7 +79,15 @@ namespace DBModKit
             catch (Exception e) { Fail(e.Message); return new LoadoutItem[0]; }
         }
 
-        public static bool Add(LoadoutKind kind, int id) => Change(() => GameRaw.LoadoutAdd(kind, id, null));
+        public static bool Add(LoadoutKind kind, int id) => TryAdd(kind, id) == LoadoutResult.Success;
+
+        public static LoadoutResult TryAdd(LoadoutKind kind, int id)
+        {
+            var result = LoadoutResult.Failed;
+            Change(() => (result = GameRaw.TryAdd(kind, id)) != LoadoutResult.Failed);
+            return result;
+        }
+
         public static bool Replace(LoadoutItem item, int id) => Change(() => GameRaw.LoadoutAdd(LoadoutKind.Active, id, item));
         public static bool Remove(LoadoutItem item) => Change(() => GameRaw.LoadoutRemove(item));
         public static bool SetLevel(LoadoutItem item, int level) => Change(() => GameRaw.LoadoutSetLevel(item, level));

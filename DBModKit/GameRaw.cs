@@ -104,6 +104,8 @@ namespace DBModKit
         public static void AddStats(Component p, int str, int agi, int sta, long attack) => ((jn)p).grj(str, agi, sta, attack);
 
         // 当前波次，从 0 开始（游戏显示 vy.bkjq + 1）
+        public static bool Defense => fy.bgtm == BattleModeId.Defense;
+
         public static int Wave() => vy.bkjq;
 
         // ---- 本地玩家的战斗回调（多播委托字段，只在拥有者客户端触发）----
@@ -131,7 +133,7 @@ namespace DBModKit
                 Player = p,
                 Defeated = (killer, dead, ctx) =>
                 {
-                    if (dead is bgr) GameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Role.Wrap(dead), isBoss: ctx.IsBoss, isElite: ctx.IsElite));
+                    if (dead is bgr) GameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Role.Wrap(dead), isBoss: ctx.IsBoss, isElite: ctx.IsElite, killer: ctx.ActualKillerNetId, shared: ctx.IsPveTeamCredit));
                 },
                 SkillCast = (caster, skill) => GameEvents.Raise(new GameEvent(GameEventKind.SkillCast, skill: SkillInfo.Get((int)skill))),
                 Critical = (hurt, damage, type) => GameEvents.Raise(new GameEvent(GameEventKind.Critical, Role.Wrap(hurt), amount: damage)),
@@ -145,7 +147,7 @@ namespace DBModKit
                 BagItem = item => GameEvents.Raise(new GameEvent(GameEventKind.ItemPicked, itemId: (int)item)),
                 // localActiveSkillCastEvent(玩家, 技能, 目标点, 朝向, 目标 netId, 技能书编号, 是否免费)：只在 fi.etm 末尾触发（真正放出技能时），
                 // 免费释放（dyf 的 h = true）也会触发
-                LocalCast = (_, skill, pos, rot, target, book, free) => Combat.RaiseSkillCast(new SkillCast((int)skill, pos, rot, target, book, free)),
+                LocalCast = (_, skill, pos, rot, target, book, free) => TuningHooks.Notify(p, new SkillCast((int)skill, pos, rot, target, book, free)),
             };
             p.enemyDefeatedEvent += b.Defeated;
             p.activeSkillCastEvent += b.SkillCast;
@@ -493,6 +495,17 @@ namespace DBModKit
             return item.Native is bax r && p.playerAttribute.bpgq.Contains(r);
         }
 
+        private static readonly AccessTools.FieldRef<jn, uint> reservation = AccessTools.FieldRefAccess<jn, uint>("bhqw");
+
+        internal static LoadoutResult TryAdd(LoadoutKind kind, int id)
+        {
+            var player = vy.cbkr;
+            uint before = reservation(player);
+            bool added = LoadoutAdd(kind, id, null);
+            // 只有真正提交了预留请求，gpl 才递增序号。已有申请被拒时序号不变。
+            return BattleMath.Result(added, before, reservation(player));
+        }
+
         public static bool LoadoutAdd(LoadoutKind kind, int id, LoadoutItem replace)
         {
             var p = vy.cbkr;
@@ -614,20 +627,16 @@ namespace DBModKit
             var drops = cm.cawr;
             xq drop = null;
             drops?.blqm.TryGetValue(item.Id, out drop);
-            var position = drop?.blqw ?? item.Position;
-            bool coreRelic = drop == null ? item.IsCoreRelic : IsCoreRelic(drop);
+            if (drop == null) return PickResult.Expired;
+            var position = drop.blqw;
+            bool coreRelic = IsCoreRelic(drop);
             float distance = Distance(player, position);
-            if (coreRelic)
-            {
-                // xp.lkz 和防守服的确认还用同步位置；主机上的模拟角色可能有两个位置。
-                if (distance > Loot.CoreRelicPickRange ||
-                    fi.esx(hz.gkl(player), position) > Loot.CoreRelicPickRange)
-                    return PickResult.TooFar;
-            }
+            if (coreRelic && distance > Loot.CoreRelicPickRange) return PickResult.TooFar;
+            // xp.lky → lkz 先检查区域和归属，再检查自己的核心遗物同步距离。
             if (drops?.blqq != true && !(distance < Loot.PickRange)) return PickResult.TooFar;
-            if (!(drop == null ? item.Pickable : xp.lky(drop))) return PickResult.NotYours;
+            if (!xp.lky(drop)) return PickResult.NotYours;
 
-            bool usesBagSlot = drop == null ? item.UsesBagSlot : !coreRelic && fi.ewj(drop.blqu);
+            bool usesBagSlot = !coreRelic && fi.ewj(drop.blqu);
             if (usesBagSlot && BagCount(player) >= Loot.BagSize) return PickResult.BagFull;
             player.CmdPickItem(item.Id);
             return PickResult.Requested;
@@ -752,6 +761,19 @@ namespace DBModKit
         // ---- 地面预警 cm.cawk.bcqp（ok）：bcqt 变换、bcqw 已过时间、bcqx 总时长、bcqy 0=圆/扇形 1/2=矩形 ----
         private static readonly AccessTools.FieldRef<xa, List<xb>> warnings = AccessTools.FieldRefAccess<xa, List<xb>>("bljw");
 
+        // xb 每次回池都会递增代次，不能让下一个使用同一对象的横扫继承半角标记。
+        private sealed class HoofMark { public uint Generation; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<xb, HoofMark> hooves =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<xb, HoofMark>();
+        private static readonly Func<xb, uint> generation =
+            AccessTools.MethodDelegate<Func<xb, uint>>(AccessTools.PropertyGetter(typeof(xb), "blkg"));
+
+        internal static void MarkHoof(xb warning)
+        {
+            if (warning != null && warning.blkf == 0)
+                hooves.GetOrCreateValue(warning).Generation = generation(warning);
+        }
+
         public static void ReadTelegraphs(List<Telegraph> output)
         {
             output.Clear();
@@ -768,6 +790,7 @@ namespace DBModKit
                     Vector3 dir = -t.up;
                     dir.y = 0f;
                     float angle = w.blkc != null ? w.blkc.GetFloat(wh.blck) : 360f;
+                    angle = BattleMath.SectorAngle(angle, hooves.TryGetValue(w, out var mark) && mark.Generation == generation(w));
                     output.Add(Telegraph.Sector(t.position, t.localScale.x / 2f, dir, angle, left));
                 }
                 else
@@ -781,6 +804,8 @@ namespace DBModKit
         // ---- 命中事件 boi.bqfr：攻击方客户端上每次造成伤害时触发 ----
         // 伤害类型、来源、技能实例取自外层的 gb.fja / gb.fjh（DamageContextHooks）：bgfu 在 iwk → iwl → boi.qqy 里触发，
         // fact 只有来源标成 ActiveSkill 时才带技能，很多技能结算伤害时没标
+        private static readonly AccessTools.FieldRef<bqt, gb> biteTarget = AccessTools.FieldRefAccess<bqt, gb>("bqyi");
+
         public static void SubscribeHits(System.Action<RawHit> handler)
         {
             boi.bqfr += hit =>
@@ -803,6 +828,7 @@ namespace DBModKit
                     : raw.Damage;
                 if (DamageContextHooks.TryGet(hit.target, hit.source, out var ctx))
                 {
+                    raw.PrimaryBite = ctx.Skill is bqt bite && biteTarget(bite) == hit.target;
                     raw.Type = MapEnum(ctx.Type, HitType.Unknown);
                     raw.Origin = MapEnum(ctx.Source, HitOrigin.Unknown);
                     if (ctx.Skill != null && ctx.Skill.bqwk != ActiveSkillEnum.None) raw.SourceSkillId = (int)ctx.Skill.bqwk;
@@ -1144,6 +1170,22 @@ namespace DBModKit
         public static int HeroIdOf(Component p) => (int)((jn)p).heroType;
         // jn.cbfp：Steam 昵称（服务器生成角色时写入的 SyncVar）
         public static string PlayerName(Component p) => ((jn)p).cbfp;
+        public static IEnumerable<Component> Humans()
+        {
+            var players = cm.cawq?.blrz;
+            if (players == null) yield break;
+            foreach (var p in players.Values)
+                if (p != null && p.roleType == RoleType.Player && !(p is blm) && !(p is bke))
+                    yield return p;
+        }
+
+        public static Component CloneOwner(Component source)
+        {
+            if (!(source is blm clone)) return null;
+            var owner = bfm.mnc(clone);
+            return owner is bke ? null : owner;
+        }
+
         public static jn[] AllPlayers() => UnityEngine.Object.FindObjectsOfType<jn>();
 
         // ---- Steam 大厅（cft = SteamMatchmaking，cgi = SteamUser）----
@@ -2270,7 +2312,7 @@ namespace DBModKit
         // 免费放一个现成技能：gb.CmdCreateSkill(技能, 位置, 朝向角度, 目标, 技能书) → 服务器 → RpcCreateSkill，每个客户端都生成技能实例。
         // 不扣蓝、不进冷却、不播动作、不触发施法事件，身上也不需要有这个技能。原版用法：装备落雷 sc.cs（D_SpellThunder 落在敌人位置，目标 -1）、
         // 月光大剑 mh.cs（在自己位置朝敌人方向，角度 fi.esw(目标, 自己)）。伤害在施法者本机算、归施法者
-        public static void CastSkillFree(Component me, int skillId, Vector3 pos, float rotation) => ((gb)me).CmdCreateSkill((ActiveSkillEnum)skillId, pos, rotation, -1, 0);
+        public static void CastSkillFree(Component me, int skillId, Vector3 pos, float rotation) => ((gb)me).fap((ActiveSkillEnum)skillId, pos, rotation, -1, 0);
 
         // 从 from 看向 to 的朝向角度（游戏的 fi.esw）
         public static float Facing(Vector3 from, Vector3 to) => fi.esw(to, from);

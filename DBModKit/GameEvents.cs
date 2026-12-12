@@ -5,7 +5,7 @@ namespace DBModKit
 {
     public enum GameEventKind
     {
-        /// <summary>本地玩家击杀敌人（Target、IsBoss、IsElite）。</summary>
+        /// <summary>本地玩家获得击杀（含团队共享）（Target、IsBoss、IsElite）。</summary>
         EnemyKilled,
         /// <summary>本地玩家放出技能（Skill）。</summary>
         SkillCast,
@@ -35,6 +35,9 @@ namespace DBModKit
         TeammateLevelUp,
         /// <summary>本地玩家死亡（Target = 本地玩家自己，游戏不告诉凶手）。复活见 <see cref="Revived"/>。</summary>
         Died,
+        DefenseWaveStarted,
+        /// <summary>防守波次结束（Wave 为结束的波次，不代表进入休息）。</summary>
+        DefenseWaveEnded,
     }
 
     /// <summary>一次战斗事件。只包含本地玩家相关的事件（游戏的这些回调只在本地玩家的客户端触发）。</summary>
@@ -49,8 +52,11 @@ namespace DBModKit
         public int ItemId { get; }
         /// <summary>事件发生时的波次。</summary>
         public int Wave { get; }
+        public uint ActualKillerNetId { get; }
+        public bool IsPveTeamCredit { get; }
+        public bool IsPersonalKill { get; }
 
-        internal GameEvent(GameEventKind kind, Role target = null, SkillInfo skill = null, long amount = 0, bool isBoss = false, bool isElite = false, int itemId = 0)
+        internal GameEvent(GameEventKind kind, Role target = null, SkillInfo skill = null, long amount = 0, bool isBoss = false, bool isElite = false, int itemId = 0, uint killer = 0, bool shared = false, int? wave = null)
         {
             Kind = kind;
             Target = target;
@@ -59,7 +65,10 @@ namespace DBModKit
             IsBoss = isBoss;
             IsElite = isElite;
             ItemId = itemId;
-            Wave = Game.Wave;
+            Wave = wave ?? Game.Wave;
+            ActualKillerNetId = killer;
+            IsPveTeamCredit = shared;
+            IsPersonalKill = kind == GameEventKind.EnemyKilled && BattleMath.PersonalKill(killer, Game.LocalPlayer?.NetId ?? 0);
         }
     }
 
@@ -71,6 +80,7 @@ namespace DBModKit
 
         /// <summary>波次相关事件（WaveStarted、WaveEnded、BossAppeared、GameOver）的钩子已安装。</summary>
         public static bool WaveEventsAvailable { get; internal set; }
+        public static bool DefenseWaveEventsAvailable { get; internal set; }
 
         private static object binding;
         private static UnityEngine.Component boundPlayer;

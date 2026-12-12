@@ -24,6 +24,9 @@ namespace DBStudio
         private static JsonConfig<Pack> config;
         private static ModContext context;
         private static float nextDeclare;
+        private static bool pending, needsDeclaration;
+        public static bool Pending => pending && Current.Enabled;
+        private static uint declaredAt;
 
         public static Pack Current => config.Data;
 
@@ -31,7 +34,25 @@ namespace DBStudio
         public static bool IsActive => GameData.Active;
 
         // 规则改了之后调用，一秒后保存
-        public static void MarkDirty() => config.MarkDirty();
+        public static void MarkDirty()
+        {
+            config.MarkDirty();
+            if (!Game.IsSolo) Stage();
+        }
+
+        // 先还原旧表，再编辑。Set/Reset/Load 都会同步写表，等 Changed 才停用就晚了。
+        public static void EditValues(System.Action edit)
+        {
+            if (!Game.IsSolo) Stage();
+            edit();
+        }
+
+        private static void Stage()
+        {
+            GameData.Active = false;
+            pending = needsDeclaration = true;
+            nextDeclare = 0f;
+        }
 
         // 玩法包没生效的原因；生效时为 null
         public static string InactiveReason
@@ -40,6 +61,7 @@ namespace DBStudio
             {
                 if (GameData.Active) return null;
                 if (!Current.Enabled) return "已关闭";
+                if (pending) return "改动待应用，等待联机握手";
                 if (!GameData.Ready) return "等游戏加载完";
                 return Multiplayer.Status + "，已停用（表已恢复原版）";
             }
@@ -51,6 +73,7 @@ namespace DBStudio
             context = mod;
             var owner = new object();
             GameData.Owner = owner;
+            if (!Game.IsSolo) Stage();
             GameData.Load(Current.Values);
             GameData.Changed += Save;
             // 卸载时表恢复原版；先退订，免得把清空后的结果存回文件。
@@ -69,6 +92,7 @@ namespace DBStudio
         public static void SetEnabled(bool enabled)
         {
             if (Current.Enabled == enabled) return;
+            if (!Game.IsSolo) Stage();
             Current.Enabled = enabled;
             config.MarkDirty();
             nextDeclare = 0f;
@@ -78,8 +102,16 @@ namespace DBStudio
         // 每帧检查：联机握手不允许就停用，允许了再恢复
         private static void UpdateActive()
         {
-            Declare();
-            bool want = Current.Enabled && Multiplayer.GameplayAllowed && GameData.Ready;
+            if (needsDeclaration)
+            {
+                Declare();
+                needsDeclaration = false;
+                declaredAt = Multiplayer.HandshakeRevision;
+            }
+            else if (pending && Multiplayer.HandshakeRevision != declaredAt) pending = false;
+            if (Game.IsSolo) pending = false;
+            if (!pending) Declare();
+            bool want = !pending && Current.Enabled && Multiplayer.GameplayAllowed && GameData.Ready;
             if (GameData.Active == want) return;
             GameData.Active = want;
             if (GameData.Active) EventLog.Add("玩法包生效");

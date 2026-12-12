@@ -28,12 +28,53 @@ namespace DBStudio
         private static readonly List<StatBonus> bonuses = new List<StatBonus>();
         private static Player bonusOwner;
 
+        private static System.Action restore;
+
+        // 原生恢复同一角色的属性。这里只回放账本，每次重试都从保存时刻重新计时。
+        private static void SaveCheckpoint()
+        {
+            var player = Game.LocalPlayer;
+            float savedAt = Time.time;
+            var savedStates = new Dictionary<Rule, State>();
+            foreach (var pair in states)
+            {
+                var s = pair.Value;
+                savedStates.Add(pair.Key, new State { Count = s.Count, ReadyAt = s.ReadyAt, NextTick = s.NextTick });
+            }
+            // 加成记录加入后不再修改，只会到期移除。
+            var savedBonuses = player == bonusOwner ? bonuses.ToArray() : System.Array.Empty<StatBonus>();
+            restore = () =>
+            {
+                states.Clear();
+                bonuses.Clear();
+                bonusOwner = null;
+                if (player == null || player != Game.LocalPlayer) return;
+                float shift = Time.time - savedAt;
+                foreach (var pair in savedStates)
+                {
+                    var s = pair.Value;
+                    states.Add(pair.Key, new State
+                    {
+                        Count = s.Count, ReadyAt = s.ReadyAt + shift,
+                        NextTick = s.NextTick == 0f ? 0f : s.NextTick + shift,
+                    });
+                }
+                bonusOwner = player;
+                foreach (var b in savedBonuses)
+                    bonuses.Add(new StatBonus { Str = b.Str, Agi = b.Agi, Sta = b.Sta, Attack = b.Attack,
+                        Until = b.Until + shift, Rule = b.Rule });
+                if (!Packs.IsActive && !Packs.Pending) RemoveBonuses();
+            };
+        }
+
         public static void Attach(ModContext mod)
         {
             mod.OnGameEvent(OnEvent);
             mod.OnUpdate(Tick);
             mod.OnBattleStarted(Reset);
             mod.OnBattleEnded(Reset);
+            mod.OnCheckpointSaved(SaveCheckpoint);
+            mod.OnCheckpointRestored(() => restore?.Invoke());
             mod.AddCleanup(RemoveBonuses);
         }
 
@@ -42,6 +83,7 @@ namespace DBStudio
 
         private static void Reset()
         {
+            restore = null;
             states.Clear();
             bonuses.Clear();
             bonusOwner = null;
@@ -50,6 +92,7 @@ namespace DBStudio
         private static void Tick()
         {
             var p = Game.LocalPlayer;
+            if (Packs.Pending && Multiplayer.GameplayAllowed) return;
             if (!Packs.IsActive || p == null)
             {
                 // 停用（比如有人进了房间）时把加过的属性撤掉

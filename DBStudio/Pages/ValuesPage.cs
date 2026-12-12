@@ -92,7 +92,7 @@ namespace DBStudio.Pages
             resetEntry = NativeUi.Button(bottom, "恢复这一项", false, 190f, () =>
             {
                 if (selectedKey == null) return;
-                GameData.Reset(table, selectedKey);
+                Packs.EditValues(() => GameData.Reset(table, selectedKey));
                 UpdateValues();
             });
             resetAll = NativeUi.Button(bottom, "恢复全部", false, 190f, ResetAll);
@@ -109,7 +109,7 @@ namespace DBStudio.Pages
                 ShowEntry();
             }
             string reason = Packs.InactiveReason;
-            state.text = reason == null ? "<color=#9fd08a>生效中（单人）</color>" : reason;
+            state.text = reason == null ? "<color=#9fd08a>生效中</color>" : reason;
             if (resetAllArmedUntil > 0f && Time.unscaledTime > resetAllArmedUntil) DisarmResetAll();
         }
 
@@ -222,7 +222,7 @@ namespace DBStudio.Pages
                 NativeUi.Label(row, field.IsScale ? "%" : "", 22, 30f);
                 r.Reset = NativeUi.Button(row, "恢复", false, 110f, () =>
                 {
-                    GameData.Reset(table, selectedKey, field.Key);
+                    Packs.EditValues(() => GameData.Reset(table, selectedKey, field.Key));
                     UpdateValues();
                 });
                 rows.Add(r);
@@ -235,7 +235,7 @@ namespace DBStudio.Pages
             if (selectedKey == null) return;
             // 失去焦点也会触发：文字没动就别把四舍五入后的显示值当成新值
             if (text == Format(r.Field, GameData.Get(table, selectedKey, r.Field.Key))) return;
-            if (TryParse(text, out double v)) GameData.Set(table, selectedKey, r.Field.Key, r.Field.IsScale ? v / 100.0 : v);
+            if (TryParse(text, out double v)) Packs.EditValues(() => GameData.Set(table, selectedKey, r.Field.Key, r.Field.IsScale ? v / 100.0 : v));
             UpdateValues(); // 输入无效时也会把文字改回当前值
         }
 
@@ -267,7 +267,7 @@ namespace DBStudio.Pages
                 return;
             }
             DisarmResetAll();
-            GameData.Load(null);
+            Packs.EditValues(() => GameData.Load(null));
             RebuildList();
             ShowEntry();
             EventLog.Add("数值改动已全部恢复原版");

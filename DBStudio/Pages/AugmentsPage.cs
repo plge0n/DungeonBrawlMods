@@ -94,7 +94,7 @@ namespace DBStudio.Pages
             editorContent = NativeUi.ScrollView(right, out _, 8f, boxed: false);
             NativeUi.Separator(right);
             var bottom = NativeUi.Row(right, 56f, 16f);
-            NativeUi.Label(bottom, "选到的强化本局有效；只在单人时生效", 16, -1f, NativeUi.DimText);
+            NativeUi.Label(bottom, "选到的强化本局有效；联机修改需重新握手", 16, -1f, NativeUi.DimText);
             NativeUi.Button(bottom, "复制", false, 150f, Duplicate);
             deleteButton = NativeUi.Button(bottom, "删除强化", false, 170f, Delete);
 
@@ -115,7 +115,7 @@ namespace DBStudio.Pages
                 BuildEditor();
             }
             string reason = Packs.InactiveReason;
-            state.text = reason == null ? "<color=#9fd08a>生效中（单人）</color>" : reason;
+            state.text = reason == null ? "<color=#9fd08a>生效中</color>" : reason;
             NativeUi.SetEnabled(testButton, Packs.IsActive && Game.InBattle && Augments.Any(a => a.Enabled));
             if (deleteArmedUntil > 0f && Time.unscaledTime > deleteArmedUntil) DisarmDelete();
         }

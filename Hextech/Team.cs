@@ -34,7 +34,7 @@ namespace Hextech
         // buff 每隔这么久续一次，持续时间比间隔长一点，不会断
         private const float BlessEvery = 4f, BlessSeconds = 5f;
 
-        // 队友列表每秒刷新一次（Game.Teammates 会遍历场景）
+        // 队友列表每秒刷新一次（从真人名单排除自己）
         private static List<Player> mates = new List<Player>();
         private static float matesAt;
         // 上一次看到的队友血量和存活（灵魂连接、复仇用）
@@ -60,6 +60,7 @@ namespace Hextech
         public static Player Carry => carry;
 
         public static bool HasTeammates => mates.Count > 0;
+        public static bool NeedsCarryChoice => mates.Count > 1;
 
         private static bool Has(string id) => Engine.Has(id);
 
@@ -89,7 +90,7 @@ namespace Hextech
         {
             if (Time.unscaledTime < matesAt) return;
             matesAt = Time.unscaledTime + 1f;
-            mates = Game.IsSolo ? new List<Player>() : Game.Teammates();
+            mates = Game.IsSolo ? new List<Player>() : Game.HumanPlayers().Where(p => !p.IsLocal).ToList();
         }
 
         public static void Tick(Player me, bool inWave)
@@ -329,6 +330,7 @@ namespace Hextech
         public static void OnWaveEnded(Player me)
         {
             StopVengeance(me);
+            if (Game.IsDefense) return;
             GiveGold(me);
             if (!Has("juicebox")) return;
             RefreshMates();

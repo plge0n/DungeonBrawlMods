@@ -62,7 +62,7 @@ namespace DBStudio.Pages
             editorContent = NativeUi.ScrollView(right, out _, 8f, boxed: false);
             NativeUi.Separator(right);
             var bottom = NativeUi.Row(right, 56f, 16f);
-            NativeUi.Label(bottom, "规则只在单人时生效；冷却和持续时间按游戏时间算，暂停时不走", 16, -1f, NativeUi.DimText);
+            NativeUi.Label(bottom, "联机修改需重新握手，冷却和持续时间按游戏时间算，暂停时不走", 16, -1f, NativeUi.DimText);
             NativeUi.Button(bottom, "复制", false, 150f, Duplicate);
             deleteButton = NativeUi.Button(bottom, "删除规则", false, 170f, Delete);
 
@@ -83,7 +83,7 @@ namespace DBStudio.Pages
                 BuildEditor();
             }
             string reason = Packs.InactiveReason;
-            state.text = reason == null ? "<color=#9fd08a>生效中（单人）</color>" : reason;
+            state.text = reason == null ? "<color=#9fd08a>生效中</color>" : reason;
             if (deleteArmedUntil > 0f && Time.unscaledTime > deleteArmedUntil) DisarmDelete();
         }
 

@@ -59,6 +59,9 @@ namespace DBModKit
         /// <summary>当前策略（战斗中是进入战斗时锁定的结果，只会降级）。</summary>
         public static RoomPolicy Policy { get; private set; } = RoomPolicy.Blocked;
 
+        /// <summary>每次重新核对大厅成员和声明后递增。</summary>
+        public static uint HandshakeRevision { get; private set; }
+
         /// <summary>改玩法的内容可以用（单人、所有人装的一样、或房主允许）。</summary>
         public static bool GameplayAllowed => Policy != RoomPolicy.Blocked;
 
@@ -140,6 +143,7 @@ namespace DBModKit
             {
                 next = Time.unscaledTime + Interval;
                 Refresh(solo);
+                HandshakeRevision++;
             }
             var want = solo ? RoomPolicy.Solo : room;
             if (locked.HasValue)

@@ -49,7 +49,7 @@ namespace DBModKit
         public Component Source, Target;
         public long Damage, RawDamage, Hp, Shield;
         public int? SkillId, SourceSkillId;
-        public bool Critical, Normal;
+        public bool Critical, Normal, PrimaryBite;
         public HitType Type;
         public HitOrigin Origin;
         public HitEffectKind EffectKind;
@@ -74,6 +74,7 @@ namespace DBModKit
         /// <summary>由主动技能造成时为技能编号，普攻、被动等为 null。</summary>
         public int? SkillId { get; }
         public bool Critical { get; }
+        public bool IsPrimaryBite { get; }
         /// <summary>普攻本身（AttackType.Normal）。普攻特效、被动、异常状态、装备特效等既不是普攻、也没有 SkillId。</summary>
         public bool IsNormalAttack { get; }
         /// <summary>伤害类型；取不到时为 Unknown。</summary>
@@ -104,6 +105,7 @@ namespace DBModKit
             TargetShield = h.Shield;
             SkillId = h.SkillId;
             Critical = h.Critical;
+            IsPrimaryBite = h.PrimaryBite;
             IsNormalAttack = h.Normal;
             Type = h.Type;
             Origin = h.Origin;
@@ -156,6 +158,9 @@ namespace DBModKit
         /// 形态切换类技能关闭、雷之一闪连闪中再按都不触发。
         /// </summary>
         public static event Action<SkillCast> Cast;
+
+        /// <summary>仅在 Cast 回调中请求，原生扣蓝后按实扣值返还。免费施放无效。</summary>
+        public static void RefundManaAfterCast(float ratio) => TuningHooks.Refund(ratio);
 
         internal static void RaiseSkillCast(SkillCast cast)
         {

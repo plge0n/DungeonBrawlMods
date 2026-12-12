@@ -55,6 +55,7 @@ namespace SmartSkill
             s.LastHit = hit.Lethal ? "上次命中：斩杀" : $"上次命中：未斩杀（差 {hit.TargetHp + hit.TargetShield - hit.Damage}）";
 
             // 打死时伤害可能被截断成剩余血量，暴击会偏高，这两种不参与校准
+            if (slot.Info.Key == "Bite" && !hit.IsPrimaryBite) return;
             var estimate = slot.EstimateDamage(player, hit.Target);
             if (hit.Critical || hit.Lethal || estimate == null || estimate.Value <= 0) return;
             float ratio = UnityEngine.Mathf.Clamp(hit.Damage / (float)estimate.Value, 0.1f, 2f);

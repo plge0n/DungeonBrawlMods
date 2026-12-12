@@ -47,6 +47,12 @@ namespace DBModKit
                     AccessTools.Method(typeof(fi), "etb", new[] { typeof(jn), typeof(float), typeof(bool) }),
                     prefix: nameof(AutoCastHooks.TargetPrefix));
 
+            GameEvents.DefenseWaveEventsAvailable = TryPatch(harmony, typeof(WaveHooks), "防守波次",
+                AccessTools.Method(typeof(gj), "fxz", new[] { typeof(DefenseStateMessage) }),
+                prefix: nameof(WaveHooks.BeforeDefense), postfix: nameof(WaveHooks.AfterDefense));
+            TryPatch(harmony, typeof(MoveHooks), "蹄击预警",
+                AccessTools.Method(typeof(EnemyLamentingSteed), "neh", Type.EmptyTypes),
+                postfix: nameof(MoveHooks.HoofPostfix));
             GameEvents.WaveEventsAvailable = TryPatch(harmony, typeof(WaveHooks), "波次事件",
                 AccessTools.Method(typeof(MyServerNetworkManager), "iee", new[] { typeof(ClientNetMessage) }),
                 postfix: nameof(WaveHooks.MessagePostfix));
@@ -167,7 +173,7 @@ namespace DBModKit
                     {
                         typeof(jn), typeof(ActiveSkillEnum), typeof(Vector3), typeof(ActiveSkillData), typeof(float), typeof(int), typeof(int), typeof(bool),
                     }),
-                    prefix: nameof(TuningHooks.CastPrefix), finalizer: nameof(TuningHooks.Restore))
+                    prefix: nameof(TuningHooks.CastPrefix), finalizer: nameof(TuningHooks.EndCast))
                 && TryPatch(harmony, typeof(TuningHooks), "技能调整（伤害）",
                     AccessTools.Method(typeof(gb), "fja", new[]
                     {
@@ -810,6 +816,8 @@ namespace DBModKit
     // 游戏就会按"玩家按住方向键"处理：转向、移速、碰撞、打断攻击都走原版逻辑。
     internal static class MoveHooks
     {
+        internal static void HoofPostfix(xb ___bnam) => GameRaw.MarkHoof(___bnam);
+
         internal struct Saved
         {
             public float X, Z;
@@ -875,10 +883,46 @@ namespace DBModKit
 
         internal static void CheckPrefix(ActiveSkillEnum __0, jn __1, out bool __state) => __state = GameRaw.BeginSwap(__1, (int)__0);
 
-        internal static void CastPrefix(jn __0, ActiveSkillEnum __1, ref ActiveSkillData __3, out bool __state)
+        // 每层 etm 保存外层请求，免费追加或嵌套施放不能消费另一层的回流。
+        internal struct CastFrame
         {
-            __state = GameRaw.BeginSwap(__0, (int)__1);
-            if (__state) __3 = GameRaw.CurrentRow(__1);
+            public bool Swapped, Notifying;
+            public float Ratio;
+            public int Before;
+        }
+
+        [ThreadStatic] private static CastFrame cast;
+
+        internal static void CastPrefix(jn __0, ActiveSkillEnum __1, ref ActiveSkillData __3, out CastFrame __state)
+        {
+            __state = cast;
+            cast = default;
+            cast.Swapped = GameRaw.BeginSwap(__0, (int)__1);
+            if (cast.Swapped) __3 = GameRaw.CurrentRow(__1);
+        }
+
+        internal static void Notify(jn player, SkillCast skill)
+        {
+            cast.Notifying = !skill.IsFree;
+            Combat.RaiseSkillCast(skill);
+            cast.Notifying = false;
+            // 原生在通知返回后才调用 gzo。排除通知期间其他效果造成的蓝量变化。
+            cast.Before = player.bhuc;
+        }
+
+        internal static void Refund(float ratio)
+        {
+            if (cast.Notifying && ratio > 0) cast.Ratio += ratio;
+        }
+
+        internal static void EndCast(jn __0, CastFrame __state, bool __result, Exception __exception)
+        {
+            var done = cast;
+            cast = __state;
+            Restore(done.Swapped);
+            if (__exception != null || !__result || done.Ratio <= 0 || __0 != GameRaw.LocalPlayer()) return;
+            int refund = BattleMath.Refund(done.Before - __0.bhuc, done.Ratio);
+            if (refund > 0) __0.gzo(refund);
         }
 
         internal static void Restore(bool __state)
@@ -1045,6 +1089,22 @@ namespace DBModKit
     // 用后缀：游戏先处理完（比如更新波次），再通知 Mod
     internal static class WaveHooks
     {
+        // 只比较游戏真正接纳的前后状态。最后一波清场仍归最后一波。
+        internal static void BeforeDefense(out DefenseStateMessage __state) => __state = gj.bgzo;
+
+        private static int FightingWave(DefenseStateMessage s)
+            => s.phase == DefensePhase.Running || s.phase == DefensePhase.FinalDrain ? s.wave : 0;
+
+        internal static void AfterDefense(DefenseStateMessage __state)
+        {
+            var current = gj.bgzo;
+            if (current.run != __state.run || current.sequence <= __state.sequence) return;
+            int before = FightingWave(__state), after = FightingWave(current);
+            if (before == after) return;
+            if (before > 0) GameEvents.Raise(new GameEvent(GameEventKind.DefenseWaveEnded, wave: before));
+            if (after > 0) GameEvents.Raise(new GameEvent(GameEventKind.DefenseWaveStarted, wave: after));
+        }
+
         internal static void MessagePostfix(ClientNetMessage __0)
         {
             switch (__0.clientNetOperation)

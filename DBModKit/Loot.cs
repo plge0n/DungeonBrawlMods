@@ -79,6 +79,7 @@ namespace DBModKit
         NotYours,
         TooFar,
         BagFull,
+        Expired,
     }
 
     /// <summary>

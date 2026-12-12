@@ -2,7 +2,10 @@
 
 ## 0.50.0
 
-**DBModKit 0.50.0 supports game version 7.23.** Quit the game and rerun `install.bat` from the Workshop runtime item after the update downloads, or extract the new plugins package over your installation. The build passed and all mods loaded at the main menu. Gameplay, multiplayer, and save writes still need testing.
+**DBModKit 0.50.0 supports game version 7.23.**
+
+- SmartMove uses the full front and rear hoof arcs without changing sweep angles. Pickup follows the game’s ownership checks and skips vanished loot. New APIs cover Defense waves, human players, kill credit and refunds after mana payment.
+- Quit the game and update the runtime and any installed copies of Hextech, DamageMeter, DBStudio and SmartSkill to 0.50.0. Rerun the Workshop runtime’s install.bat or extract the new plugins ZIP over your installation. Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
 
 ## 0.49.0
 

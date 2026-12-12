@@ -1,5 +1,10 @@
 # Hextech changelog (English)
 
+## 0.50.0
+
+- Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally cards target human players. Disabling Hextech removes bonuses once, including after retries. Mana refunds use the amount actually spent.
+- Quit the game and update the runtime and any installed copies of Hextech, DamageMeter, DBStudio and SmartSkill to 0.50.0. Rerun the Workshop runtime’s install.bat or extract the new plugins ZIP over your installation. Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
+
 ## 0.49.0
 
 - After a solo wave retry returns you to the shop, queued Hextech picks and attribute forging open during the same break once the game's choice panel is free.

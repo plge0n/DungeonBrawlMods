@@ -115,6 +115,27 @@ namespace DBStudio
         private static int wavesEnded;
         private static bool pending;
         private static float openAt;
+        private static System.Action restore;
+        private static int generation;
+        private static bool choosing;
+
+        private static void SaveCheckpoint()
+        {
+            var ids = picked.ToArray();
+            int waves = wavesEnded;
+            bool due = pending || choosing;
+            float delay = UnityEngine.Mathf.Max(0f, openAt - UnityEngine.Time.unscaledTime);
+            restore = () =>
+            {
+                generation++;
+                choosing = false;
+                picked.Clear();
+                picked.UnionWith(ids);
+                wavesEnded = waves;
+                pending = due;
+                openAt = UnityEngine.Time.unscaledTime + delay;
+            };
+        }
 
         public static IReadOnlyCollection<string> Picked => picked;
 
@@ -124,6 +145,8 @@ namespace DBStudio
             mod.OnUpdate(Tick);
             mod.OnBattleStarted(Reset);
             mod.OnBattleEnded(Reset);
+            mod.OnCheckpointSaved(SaveCheckpoint);
+            mod.OnCheckpointRestored(() => restore?.Invoke());
         }
 
         // 规则属于某个强化，并且这一局还没选到它
@@ -151,6 +174,9 @@ namespace DBStudio
         private static void Reset()
         {
             picked.Clear();
+            generation++;
+            restore = null;
+            choosing = false;
             wavesEnded = 0;
             pending = false;
         }
@@ -166,7 +192,7 @@ namespace DBStudio
 
         private static void Tick()
         {
-            if (!pending) return;
+            if (!pending || Packs.Pending) return;
             if (!Packs.IsActive || !Game.InBattle)
             {
                 pending = false;
@@ -204,8 +230,16 @@ namespace DBStudio
                 IconPath = a.Icon,
                 Quality = AugmentText.QualityFromIndex(AugmentText.QualityIndex(a.Quality)),
             }).ToList();
-            if (!ChoicePanel.TryShow("选择强化", options, i => Pick(pool[UnityEngine.Mathf.Clamp(i, 0, pool.Count - 1)])))
+            int current = generation;
+            choosing = true;
+            if (!ChoicePanel.TryShow("选择强化", options, i =>
             {
+                if (current != generation) return;
+                choosing = false;
+                Pick(pool[UnityEngine.Mathf.Clamp(i, 0, pool.Count - 1)]);
+            }))
+            {
+                choosing = false;
                 // 刚好被占用了，下一帧再试
                 pending = true;
                 return;

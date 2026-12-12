@@ -8,13 +8,13 @@ namespace SmartSkill
     // 接管游戏自带的"右键技能图标自动释放"：每个技能的释放条件在技能图标上的齿轮弹窗里设定，
     // 也可以在 DBStudio 的 Mod 页里改模式、套推荐
     [BepInPlugin(Guid, Name, Version)]
-    [BepInDependency(ModKitPlugin.Guid, "0.8.0")]
+    [BepInDependency(ModKitPlugin.Guid, "0.50.0")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "plge0n.dungeonbrawl.smartskill";
         public const string Name = "SmartSkill";
         // 发布时同步修改 CHANGELOG.md；pack.ps1 从这里读取版本号
-        public const string Version = "0.7.0";
+        public const string Version = "0.50.0";
 
         internal static ManualLogSource Log;
 

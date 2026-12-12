@@ -19,7 +19,7 @@ namespace DBModKit
         {
             ["vy"] = new[] { "cbkr", "bkjq", "bkjs", "bkku", "bkkl", "bkkg", "bkky", "krx", "ksq", "MaxSkillNum", "MaxEquipNum" },
             ["xo"] = new[] { "lid", "blpw", "blpx" },
-            ["cm"] = new[] { "cawc", "cawj", "cawk", "cawm", "cawo", "cawr", "cawu" },
+            ["cm"] = new[] { "cawc", "cawj", "cawk", "cawm", "cawo", "cawr", "cawu", "cawq" },
             ["fi"] = new[] { "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq", "esx" },
             ["bqt"] = new[] { "rir" },
             ["yr"] = new[] { "blwn", "blxa", "ltz" },
@@ -43,7 +43,8 @@ namespace DBModKit
             ["RoleState"] = new[] { "Attack", "Dead", "None" },
             ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim", "nik" },
 
-            ["RoleType"] = new[] { "King", "Summon" },
+            ["RoleType"] = new[] { "King", "Summon", "Player" },
+            ["BattleModeId"] = new[] { "Defense" },
             ["cna"] = new[] { "wfx", "wgh" },
             ["cmy"] = new string[0],
             ["LeaderboardUploadFailure"] = new[] { "InvalidData" },
@@ -65,7 +66,11 @@ namespace DBModKit
                 "gxp", "gyu", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
                 "dieEvent", "fch", "CmdCreateSkill", "gxq", "gxn", "gqq",
             },
-            ["EnemyDefeatContext"] = new[] { "IsBoss", "IsElite" },
+            ["EnemyDefeatContext"] = new[] { "IsBoss", "IsElite", "ActualKillerNetId", "IsPveTeamCredit" },
+            ["blm"] = Array.Empty<string>(),
+            ["bke"] = Array.Empty<string>(),
+            ["DefenseStateMessage"] = new[] { "run", "sequence", "phase", "wave" },
+            ["DefensePhase"] = new[] { "Running", "FinalDrain" },
             ["MyServerNetworkManager"] = new[] { "iee", "cbhf" },
             ["ClientNetMessage"] = new[] { "clientNetOperation" },
             ["ClientNetOperation"] = new[] { "OnStartGame", "OnStartRest", "EnemyEnterTip", "OnGameOver" },
@@ -249,6 +254,24 @@ namespace DBModKit
                     if (!HasMember(type, member))
                         missing.Add($"{kv.Key}.{member}");
             }
+
+            CheckSignature("gb", "fap", new[] { "ActiveSkillEnum", "UnityEngine.Vector3", "System.Single", "System.Int32", "System.Int32" }, "System.Void", missing);
+            CheckSignature("gj", "fxz", new[] { "DefenseStateMessage" }, "System.Void", missing, isStatic: true);
+            // 混淆后的访问器名不一定是 get_ + 属性名。
+            var defense = AccessTools.TypeByName("gj")?.GetProperty("bgzo", DeclaredMembers | BindingFlags.Static);
+            if (defense?.PropertyType != typeof(DefenseStateMessage) || defense.GetGetMethod()?.GetParameters().Length != 0)
+                missing.Add("gj.bgzo (DefenseStateMessage 静态可读属性)");
+            CheckSignature("EnemyLamentingSteed", "neh", Array.Empty<string>(), "System.Void", missing);
+            CheckField("EnemyLamentingSteed", "bnam", "xb", missing);
+            var generation = AccessTools.TypeByName("xb")?.GetProperty("blkg", DeclaredMembers | BindingFlags.Instance);
+            if (generation?.PropertyType != typeof(uint) || generation.GetGetMethod(true)?.GetParameters().Length != 0)
+                missing.Add("xb.blkg (uint 实例可读属性)");
+            CheckSignature("bfm", "mnc", new[] { "gb" }, "jn", missing, isStatic: true);
+            CheckField("xx", "blrz", "System.Collections.Generic.Dictionary`2[System.UInt32,jn]", missing);
+            CheckField("jn", "bhqw", "System.UInt32", missing);
+            CheckField("bqt", "bqyi", "gb", missing);
+            CheckSignature("fi", "etm", new[] { "jn", "ActiveSkillEnum", "UnityEngine.Vector3", "ActiveSkillData", "System.Single", "System.Int32", "System.Int32", "System.Boolean" }, "System.Boolean", missing, isStatic: true);
+            CheckSignature("jn", "gzo", new[] { "System.Int32" }, "System.Void", missing);
 
             // 自动施法与致命伤害结算。
             CheckSignature("fi", "esy", new[] { "ActiveSkillEnum", "jn", "System.Int32" }, "System.Boolean", missing, isStatic: true);
