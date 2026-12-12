@@ -18,8 +18,7 @@
     热重载时放在 BepInEx/scripts/<程序集名>/（ScriptEngine 从内存加载 dll，ModContext 到这里找文件）。
   -->
   <PropertyGroup>
-    <!-- 部署到哪个游戏目录（默认就是编译时引用的 GameDir；测试部署逻辑时可以指向别的目录） -->
-    <DeployDir Condition="'$(DeployDir)' == ''">$(GameDir)</DeployDir>
+    <!-- DeployDir 必须显式指定测试副本，GameDir 仅用于编译引用 -->
     <HotReload Condition="'$(HotReload)' == '' And Exists('$(DeployDir)\BepInEx\plugins\ScriptEngine.dll')">true</HotReload>
     <ScriptsFile>$(DeployDir)\BepInEx\scripts\$(TargetFileName)</ScriptsFile>
     <!-- ScriptEngine 加载时会读取同名 .pdb，缺失就抛异常、整批 Mod 都不加载 -->
@@ -28,6 +27,11 @@
     <ScriptsContentDir>$(DeployDir)\BepInEx\scripts\$(TargetName)</ScriptsContentDir>
     <DeployMarker>$(DeployDir)\BepInEx\DBMods.deploy\$(MSBuildProjectName).commit</DeployMarker>
   </PropertyGroup>
+
+  <Target Name="ValidateTestDeployment" BeforeTargets="ReadGitHead;DeployToGame" Condition="'$(DeployToGame)' == 'true'">
+    <Error Condition="'$(DeployDir)' != 'E:\Data\DungeonBrawl\Test702' Or !Exists('$(DeployDir)\DungeonBrawl.exe') Or !Exists('$(DeployDir)\BepInEx\core\BepInEx.dll')"
+           Text="请指定 -p:DeployDir=E:\Data\DungeonBrawl\Test702 并检查测试副本。仅编译请加 -p:DeployToGame=false。" />
+  </Target>
 
   <!-- 当前提交和分支；不是 git 仓库（或没装 git）时为空，跳过检查 -->
   <Target Name="ReadGitHead" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">

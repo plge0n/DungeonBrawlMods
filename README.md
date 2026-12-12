@@ -91,13 +91,13 @@ public class Plugin : BaseUnityPlugin
 ```powershell
 pwsh tools/devtools.ps1                         # 一次性：安装 UnityExplorer + ScriptEngine（-Remove 卸载）
 pwsh tools/new-mod.ps1 MyMod -Description "…"   # 新建依赖 DBModKit 的 Mod 并加入解决方案（-WithSkills 带技能示例）
-dotnet build DungeonBrawlMods.sln -c Release    # 编译并部署到游戏
+dotnet build DungeonBrawlMods.sln -c Release -p:DeployDir=E:\Data\DungeonBrawl\Test702  # 部署到测试副本
 pwsh ./pack.ps1                                 # 生成 dist/ 下的发布包（包含解决方案里的所有插件）
 ```
 
 **热重载**：装了 ScriptEngine 后，普通 Mod 会部署到 `BepInEx/scripts`，游戏开着也能编译，约 1 秒后自动重载（也可按 F6）。DBModKit 始终在 `BepInEx/plugins`，改了它要重启游戏（编译前先关游戏，否则 dll 被占用）。没装 ScriptEngine 时一律部署到 `plugins`。
 
-**部署检查**：几个工作目录（git worktree）共用一个游戏目录，后编译的会覆盖先部署的。所以部署前会检查：当前代码要包含 `origin/main` 的最新提交，也要包含游戏里这个项目上一次部署时的提交（记在 `BepInEx/DBMods.deploy/<项目名>.commit`，里面有提交、分支和工作目录）。不满足就跳过部署并给出警告，编译照常完成；先变基或合并，确定要覆盖时加 `-p:ForceDeploy=true`。测试部署逻辑时用 `-p:DeployDir=<别的目录>` 部署到别处，不碰真实游戏目录。
+**部署检查**：几个工作目录（git worktree）共用一个游戏目录，后编译的会覆盖先部署的。所以部署前会检查：当前代码要包含 `origin/main` 的最新提交，也要包含游戏里这个项目上一次部署时的提交（记在 `BepInEx/DBMods.deploy/<项目名>.commit`，里面有提交、分支和工作目录）。不满足就跳过部署并给出警告，编译照常完成；先变基或合并，确定要覆盖时加 `-p:ForceDeploy=true`。本机仅允许部署到 E:\Data\DungeonBrawl\Test702，路径为空或不符会停止。仅编译加 -p:DeployToGame=false。
 
 **开发和平时玩分开**：平时玩的游戏目录只装工坊版（运行环境 + 订阅的 Mod），在里面放一个空文件 `BepInEx\DBMods.nodeploy`，编译就不会再往里部署（`ForceDeploy` 也不行）。
 开发用另一个游戏目录：复制 `DungeonBrawl.exe`、`UnityPlayer.dll`、`MonoBleedingEdge` 等，`DungeonBrawl_Data` 用目录联接（`mklink /J`）指向原游戏，加一个内容是 `4246640` 的 `steam_appid.txt`，

@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 仓库根目录的 Directory.Build.targets 会把编译结果部署进游戏，这个工具不要 -->
     <DeployToGame>false</DeployToGame>
-    <GameDir Condition="'$(GameDir)' == ''">D:\Steam\steamapps\common\地下城竞技场</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\Games\Steam\steamapps\common\地下城竞技场</GameDir>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Steamworks.NET" Version="20.2.0" />
