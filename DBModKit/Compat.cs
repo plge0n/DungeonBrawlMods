@@ -246,6 +246,23 @@ namespace DBModKit
                         missing.Add($"{kv.Key}.{member}");
             }
 
+            // 核心遗物拾取（fix/loot-core-relic）
+            var lootRequired = new (string type, string[] members)[]
+            {
+                ("xq", new[] { "blqr" }),
+                ("ia", new[] { "bhlf" }),
+                ("xp", new[] { "blqq" }),
+                ("hz", new[] { "gkl" }),
+                ("fi", new[] { "esx" }),
+            };
+            foreach (var item in lootRequired)
+            {
+                var type = AccessTools.TypeByName(item.type);
+                if (type == null) missing.Add(item.type);
+                else foreach (string member in item.members)
+                    if (!HasMember(type, member)) missing.Add(item.type + "." + member);
+            }
+
             // 自动施法与致命伤害结算。
             CheckSignature("fi", "esy", new[] { "ActiveSkillEnum", "jn", "System.Int32" }, "System.Boolean", missing, isStatic: true);
             CheckSignature("fi", "etb", new[] { "jn", "System.Single", "System.Boolean" }, "gb", missing, isStatic: true);

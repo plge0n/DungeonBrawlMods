@@ -4,6 +4,8 @@
 
 - Fatal-hit protection uses the game's rounding rules when estimating damage. Special damage modifiers and multiplayer synchronization can still affect the accuracy of the estimate.
 - Startup checks cover more of the game interfaces used by fatal-hit protection, shotgun ammo, bombs, Soul Devourer, and forging to catch incompatibilities after game updates.
+- Fixed the mod pickup API blocking core relic pickup with a full bag in Defense mode on game version 7.22. You can pick up your core relic within 2.5 meters with a full bag.
+- Mods can identify Defense mode core relic rewards and leave them for players to compare, browse, and claim manually.
 
 ## 0.48.0
 
