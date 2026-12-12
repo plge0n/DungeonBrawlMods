@@ -216,6 +216,34 @@ namespace DBModKit
 
         public static bool IsTestedVersion => TestedVersions.Contains(GameVersion);
 
+        // 男枪容量（fix/shotgun-capacity）
+        private static void CheckShotgunCapacity(List<string> missing)
+        {
+            var mode = AccessTools.TypeByName("PlayerShotgunMode");
+            var magazine = AccessTools.TypeByName("bnc");
+            var card = AccessTools.TypeByName("ri");
+            if (mode == null) missing.Add("PlayerShotgunMode");
+            else
+            {
+                CheckSignature(mode, "qbv", Array.Empty<string>(), "Void", missing, BindingFlags.Instance);
+                if (AccessTools.DeclaredField(mode, "bpob")?.FieldType.FullName != "bnc")
+                    missing.Add("PlayerShotgunMode.bpob (bnc)");
+            }
+            if (magazine == null) missing.Add("bnc");
+            else
+            {
+                CheckSignature(magazine, "qit", new[] { "Int32", "Boolean" }, "Void", missing, BindingFlags.Instance);
+                CheckSignature(magazine, "qjb", Array.Empty<string>(), "Void", missing, BindingFlags.Instance);
+                CheckSignature(magazine, "qjc", new[] { "Int32", "Boolean" }, "Void", missing, BindingFlags.Instance);
+                if (AccessTools.DeclaredProperty(magazine, "bpwk")?.PropertyType != typeof(int))
+                    missing.Add("bnc.bpwk (Int32)");
+                if (AccessTools.DeclaredProperty(magazine, "bpwl")?.PropertyType != typeof(int))
+                    missing.Add("bnc.bpwl (Int32)");
+            }
+            if (card == null) missing.Add("ri");
+            else CheckSignature(card, "jof", new[] { "PlayerShotgunMode" }, "Int32", missing);
+        }
+
         // 这一版适配的游戏版本，给玩家看（游戏作者会放出历史版本，玩家可以把游戏固定在这个版本）
         public static string TargetVersion => string.Join("、", TestedVersions);
 
@@ -243,6 +271,7 @@ namespace DBModKit
                 CheckSignature(skillUtility, "esy", new[] { "ActiveSkillEnum", "jn", "Int32" }, "Boolean", missing);
                 CheckSignature(skillUtility, "etb", new[] { "jn", "Single", "Boolean" }, "gb", missing);
             }
+            CheckShotgunCapacity(missing);
             return missing;
         }
 
@@ -255,9 +284,10 @@ namespace DBModKit
             return false;
         }
 
-        private static void CheckSignature(Type type, string name, string[] parameters, string returns, List<string> missing)
+        private static void CheckSignature(Type type, string name, string[] parameters, string returns, List<string> missing,
+            BindingFlags scope = BindingFlags.Static)
         {
-            var ok = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            var ok = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly | scope)
                 .Any(m => m.Name == name
                     && m.ReturnType.Name == returns
                     && m.GetParameters().Select(p => p.ParameterType.Name).SequenceEqual(parameters));

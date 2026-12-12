@@ -1,5 +1,11 @@
 # DBModKit changelog (English)
 
+## Unreleased
+
+- Fixed the Shotgun hero's expanded magazine reverting to the vanilla limit. Magazine cards stack with the mod's expansion, and tactical reload fills the combined capacity.
+- The ammo bar updates its shell slots when capacity changes, avoiding repeated rebuilds and overlapping shells. Disabling or hot-unloading the expansion mod restores vanilla capacity with any magazine card bonuses.
+- In-game testing is pending. We're waiting for playtester feedback on reloads, the ammo bar, and multiplayer.
+
 ## 0.48.0
 
 **DBModKit 0.48.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files. Verified the build, startup to the main menu, and mod loading. Gameplay, multiplayer, and saves still need testing.
