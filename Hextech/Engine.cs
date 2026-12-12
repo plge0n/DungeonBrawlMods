@@ -919,6 +919,9 @@ namespace Hextech
             }
             if (checkpoint == null) return;
             run = checkpoint.Clone();
+            // 原生重试直接回到休息阶段，没有 WaveEnded。先等原生遗物界面，再按原队列弹出。
+            inWave = false;
+            openAt = forgeAt = Time.unscaledTime + IdleDelay;
             Triggers.Clear(revert: false);
             // 游戏把技能实例的字段写回快照（自动释放回到关），实例不换：自动施放要重新开；无休恢复的位置重新记
             Batch3.Reset();
@@ -926,9 +929,6 @@ namespace Hextech
             excitedOn = false;
             appliedPassive = null;
             mod.RunLog.Info("重试波次", "还原", ("已选", run.Picks.Count), ("待弹", run.Pending));
-            if (run.Pending || run.Extra.Count > 0) openAt = Time.unscaledTime + IdleDelay;
-            // 游戏随后会重弹这一波的遗物选择，欠的锻造等它先出来
-            forgeAt = Time.unscaledTime + IdleDelay;
             Apply();
         }
 
