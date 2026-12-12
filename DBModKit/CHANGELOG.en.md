@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Fatal-hit protection now rounds damage the same way as the game, so a hit that lands on a half point can trigger it when it would otherwise be lethal. Startup checks now cover more of the game interfaces used by shotgun ammo, bombs, Soul Devourer, and forging, helping catch incompatibilities after game updates.
+- Fatal-hit protection uses the game's rounding rules when estimating damage. Special damage modifiers and multiplayer synchronization can still affect the accuracy of the estimate.
+- Startup checks cover more of the game interfaces used by fatal-hit protection, shotgun ammo, bombs, Soul Devourer, and forging to catch incompatibilities after game updates.
 
 ## 0.48.0
 

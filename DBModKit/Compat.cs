@@ -60,7 +60,7 @@ namespace DBModKit
                 "gzo", "keaf938edf87a4ca0bda5dd39516ee177", "kde6da8b1a56d461eb29465cb3e5d918f",
                 "gxk", "grj", "CmdPickItem", "playerAttribute", "roleSkillList", "han", "onPlayerLevelUp", "onPlayerRelife", "addBagItemEvent",
                 "gxp", "gyu", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
-                "dieEvent", "fch", "fjb", "CmdCreateSkill", "gxq", "gxn", "gqq",
+                "dieEvent", "fch", "CmdCreateSkill", "gxq", "gxn", "gqq",
             },
             ["EnemyDefeatContext"] = new[] { "IsBoss", "IsElite" },
             ["MyServerNetworkManager"] = new[] { "iee", "cbhf" },
@@ -183,8 +183,9 @@ namespace DBModKit
         // 独立检查失败仅停用自动锻造。
         public static List<string> FindForgingMissing()
         {
+            var forgingTier = NestedTypeName("yl", "ForgingTier");
             var required = new (string type, string[] members)[] {
-                ("yl+ForgingTier", new[] { "Normal", "Gold" }),
+                (forgingTier, new[] { "Normal", "Gold" }),
                 ("cew", new[] { "bgmh" }),
                 ("RoguelikeUIData", new[] { "name", "quality", "data" }),
                 ("cm", new[] { "cawm" }), ("xf", new[] { "blli" }), ("vy", new[] { "cbkr" }),
@@ -196,12 +197,12 @@ namespace DBModKit
                 if (type == null) missing.Add(item.type);
                 else foreach (string member in item.members) if (!HasMember(type, member)) missing.Add(item.type + "." + member);
             }
-            CheckSignature("yl", "lsc", new[] { "yl+ForgingTier" }, "System.Void", missing);
+            CheckSignature("yl", "lsc", new[] { forgingTier }, "System.Void", missing);
             CheckSignature("yl", "lsd", new[] { "RoguelikeUIData" }, "System.Void", missing);
             CheckSignature("cew", "udz", new[]
             {
-                "RoguelikeUIData[]", "System.Action`1[RoguelikeUIData]", "System.String", "cew+RefreshActionEvent",
-                "System.Action", "System.Single", "System.Collections.Generic.List`1[dk+TeamBuildData]", "System.String",
+                "RoguelikeUIData[]", "System.Action`1[RoguelikeUIData]", "System.String", NestedTypeName("cew", "RefreshActionEvent"),
+                "System.Action", "System.Single", ListTypeName(NestedTypeName("dk", "TeamBuildData")), "System.String",
             }, "System.Void", missing);
             CheckSignature("cew", "uej", new[] { "RoguelikeUIData" }, "System.Void", missing);
             CheckField("cew", "bupb", "System.Action`1[RoguelikeUIData]", missing);
@@ -250,17 +251,31 @@ namespace DBModKit
             CheckSignature("fi", "etb", new[] { "jn", "System.Single", "System.Boolean" }, "gb", missing, isStatic: true);
             CheckSignature("vy", "kth", Array.Empty<string>(), "System.Single", missing, isStatic: true);
             CheckSignature("vz", "kuu", new[] { "System.Double" }, "System.Int64", missing, isStatic: true);
+            CheckSignature("gb", "fjb", new[]
+            {
+                "System.Double", "AttackType", "gb", "System.Single", "System.Boolean", "System.Boolean", "RoleHitFeedbackType",
+                "ActiveSkillEnum", "in " + NestedTypeName("boi", "Origin"), "PlayerDamageFeedbackKind",
+            }, "System.Int64", missing);
 
             // 三选一卡片和 Mod 资源。
             CheckSignature("ceq", "ucp", new[] { "RoguelikeUIData", "System.Int32", "System.Boolean", "System.Int32" }, "System.Void", missing);
             CheckField("ceq", "iconImg", "UnityEngine.UI.Image", missing);
             CheckSignature("UnityEngine.Resources", "Load", new[] { "System.String", "System.Type" }, "UnityEngine.Object", missing, isStatic: true);
 
+            // 角色模式与网络控制权。
+            CheckField("gb", "roleModeBase", "RoleModeBase", missing);
+            CheckField("PlayerModeBase", "playerBase", "jn", missing);
+            var authority = AccessTools.TypeByName("dbd")?.GetProperty("ccqj", DeclaredMembers | BindingFlags.Instance);
+            if (authority?.PropertyType != typeof(bool) || authority.GetGetMethod() == null)
+                missing.Add("dbd.ccqj (System.Boolean 属性，需公开可读)");
+
             // 男枪弹药、同步与弹药条。
             CheckSignature("bnc", "qiy", Array.Empty<string>(), "System.Void", missing);
+            CheckSignature("bnc", "qiz", Array.Empty<string>(), "System.Void", missing);
             CheckSignature("bnc", "qja", new[] { "System.Single", "System.Single", "System.Single" }, "System.Boolean", missing);
             CheckSignature("bnc", "qjb", Array.Empty<string>(), "System.Void", missing);
             CheckSignature("bnc", "qiw", Array.Empty<string>(), "System.Void", missing);
+            CheckSignature("gb", "fmq", new[] { "System.Int32" }, "System.Boolean", missing);
             CheckSignature("PlayerShotgunMode", "nhn", Array.Empty<string>(), "System.Void", missing);
             CheckSignature("PlayerShotgunMode", "qbw", Array.Empty<string>(), "System.Void", missing);
             CheckSignature("bww", "LateUpdate", Array.Empty<string>(), "System.Void", missing);
@@ -271,7 +286,6 @@ namespace DBModKit
             CheckField("bnc", "<bpwl>k__BackingField", "System.Int32", missing);
             CheckField("bnc", "<bpwm>k__BackingField", "System.Boolean", missing);
             CheckField("bnc", "<bpwn>k__BackingField", "System.Single", missing);
-            CheckField("gb", "roleModeBase", "RoleModeBase", missing);
             CheckField("bww", "bsqr", "UnityEngine.RectTransform", missing);
             CheckField("bww", "bsqt", "UnityEngine.UI.Image[]", missing);
             CheckField("bww", "bsqu", "UnityEngine.UI.Image[]", missing);
@@ -299,7 +313,7 @@ namespace DBModKit
             CheckSignature("fi", "exe", new[] { "System.String", "System.Int32" }, "System.Void", missing, isStatic: true);
             CheckSignature("jn", "gxm", new[] { "System.String" }, "bax", missing, isStatic: true);
             CheckField("gb", "hp", "System.Int64", missing);
-            CheckField("xa", "bljw", "System.Collections.Generic.List`1[xb]", missing);
+            CheckField("xa", "bljw", ListTypeName("xb"), missing);
             CheckField("yr", "blwp", "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[System.Object]]", missing);
             CheckField("yr", "blwq", "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[System.Object]]", missing);
             CheckField("btt", "bryc", "System.Single[]", missing);
@@ -319,13 +333,20 @@ namespace DBModKit
 
         private const BindingFlags DeclaredMembers = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
+        // 外层及元素类型名作为实参传入，供 Remap 识别。嵌套声明仍按 Remap README 复核。
+        private static string NestedTypeName(string declaringType, string nestedType) => $"{declaringType}+{nestedType}";
+
+        private static string ListTypeName(string elementType) => $"{typeof(List<>).FullName}[{elementType}]";
+
         private static void CheckSignature(string typeName, string name, string[] parameters, string returns, List<string> missing, bool isStatic = false)
         {
             var flags = DeclaredMembers | (isStatic ? BindingFlags.Static : BindingFlags.Instance);
             var type = AccessTools.TypeByName(typeName);
             var ok = type?.GetMethods(flags).Any(m => m.Name == name && !m.IsGenericMethod
                 && m.ReturnType.ToString() == returns
-                && m.GetParameters().Select(p => p.ParameterType.ToString()).SequenceEqual(parameters)) == true;
+                && m.GetParameters().Select(p => p.IsIn && p.ParameterType.IsByRef && !p.IsOut
+                    ? $"in {p.ParameterType.GetElementType()}"
+                    : p.ParameterType.ToString()).SequenceEqual(parameters)) == true;
             if (!ok) missing.Add($"{typeName}.{name}({string.Join(", ", parameters)}) 签名");
         }
 
