@@ -78,8 +78,15 @@ The game's author is publishing older game versions on Steam (right-click the ga
 
 These are implemented and compile, but haven't been fully verified in the game yet. They're the most likely to break — reports are welcome.
 
+Version 0.49 supports game version 7.22 and passed the build. Main-menu startup was checked on three earlier fix branches. The five fixes below still need in-match testing.
+
 | Feature | Untested part |
 |---|---|
+| Defense core relics (0.49) | Manual pickup with a full bag, other rewards in the same group disappearing, AutoPickup skipping core rewards, ordinary relic pickup, and multiplayer loot ownership |
+| Shotgun capacity (0.49) | Expanded reloads and ammo bar, critical damage thresholds, dash reloads, restoring vanilla capacity after disabling or hot-unloading, and mixed multiplayer setups |
+| Hextech retries (0.49) | Queued augments and forging after a solo retry to the shop, repeated retries, and stats and rewards when retrying after disabling Hextech |
+| Living players during breaks (0.49) | DBStudio wave-end rules, teammate effects such as gold donations and Juice Box, downed and revived players, extra attacks in the shop, and training dummies |
+| Fatal-hit protection and compatibility (0.49) | Rounding at the lethal threshold, damage in special states and multiplayer, pick icons, regular and gold forging, Goblin Bite scaling, bombs, and Soul Devourer |
 | Game 7.22 / DBModKit 0.48.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.21 / DBModKit 0.47.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.20 / DBModKit 0.45.0 | Only main-menu startup and mod loading were checked in game. Defense mode, skill and relic changes, forging choices, Steam lobby skin sync, and card saves were not play-tested. Relic downgrades are disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
@@ -92,11 +99,14 @@ These are implemented and compile, but haven't been fully verified in the game y
 | LAN mode | There's no Steam lobby on LAN, so the mods can't check what others have installed: gameplay-changing content is always disabled, skin sync and team damage aren't supported. Not tested at all |
 | Hextech 0.4.0–0.31.0 (new in 0.31, **all untested**) | Multiplayer (handshake, rest-phase picks, host's enemy augments); all teammate and feed-the-carry augments (need two players); batches 3–5 (not even single-player): cheat death, extra lightning / sword waves, extra picks from Prismatic Egg and Transmute, Auto-cast, trade-offs, Bite / Bomb / Thunder Flash signatures |
 | Hextech (0.3.0 and earlier) | On-cast effects such as "Echo", Tank Engine losing half on death, restoring the second-batch augments (Shotgun, Tank Engine, Porcupine…) after retrying a wave |
-| Hextech (unreleased) | Extra picks in long runs, missed picks carrying over to later breaks, wave retries, multiplayer pause notices, and enemy augments when the host and clients use different pick counts |
+| Hextech 0.46.0 | Extra picks in long runs, missed picks carrying over to later breaks, wave retries, multiplayer pause notices, and enemy augments when the host and clients use different pick counts |
 | DamageMeter | Attribution of summon damage in multiplayer |
 | SmartSkill execute prediction | The "killable enemies >=" condition for 处决 / 点金术 / 撕咬 and its hit-based calibration |
 
 ## Known issues
+
+- **Shotgun capacity cap.** Base capacity caps at 12 shells. Vanilla magazine card bonuses can raise the total further.
+- **Fatal-hit protection.** Rounding follows the game's rules. Damage is still an estimate, and special damage modifiers and multiplayer sync can affect the outcome.
 
 - **Hextech in Defense mode** (`BattleModeId.Defense`) only offers the opening pick because Defense skips the regular wave events.
 

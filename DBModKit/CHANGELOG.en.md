@@ -1,5 +1,16 @@
 # DBModKit changelog (English)
 
+## 0.49.0
+
+**DBModKit 0.49.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files.
+
+- In Defense mode, you can claim your own core relic within 2.5 meters with a full bag.
+- The Shotgun hero can reload to the full expanded capacity, and the ammo bar adjusts without overlapping shells. Base capacity caps at 12 shells, plus vanilla magazine card bonuses. Increasing capacity adds empty slots. Decreasing it trims excess ammo. Disabling or hot-unloading the expansion restores vanilla capacity with magazine card bonuses.
+- At the start of a multiplayer run, Hextech stays off by default if players have different runtime versions or gameplay content, or if a player is missing DBModKit. The host can allow mixed setups on DBStudio's Mod page. Teammates on game version 7.22 can then see firing and reload animations through the game's own sync.
+- Fixed living players being treated as dead during breaks. This affects DBStudio's wave-end rules and Hextech teammate effects such as gold donations and Juice Box.
+- Fatal-hit protection estimates now use the game's rounding rules. Special damage modifiers and multiplayer sync can still affect accuracy. Startup checks also cover more of the game interfaces used by fatal-hit protection, shotgun ammo, bombs, Soul Devourer, and forging.
+- The build passed. These changes still need in-match testing.
+
 ## 0.48.0
 
 **DBModKit 0.48.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files. Verified the build, startup to the main menu, and mod loading. Gameplay, multiplayer, and saves still need testing.

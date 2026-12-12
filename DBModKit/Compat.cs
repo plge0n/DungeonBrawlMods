@@ -14,15 +14,15 @@ namespace DBModKit
         // 测试过的游戏版本（Application.version）
         public static readonly string[] TestedVersions = { "7.22" };
 
-        // 类型名 → Mod 用到的成员（字段/属性/方法，含继承自基类的）
+        // 类型名 → 仅需检查是否存在的成员（字段/属性/方法，含继承自基类的）。
         private static readonly Dictionary<string, string[]> Required = new Dictionary<string, string[]>
         {
             ["vy"] = new[] { "cbkr", "bkjq", "bkjs", "bkku", "bkkl", "bkkg", "bkky", "krx", "ksq", "MaxSkillNum", "MaxEquipNum" },
             ["xo"] = new[] { "lid", "blpw", "blpx" },
             ["cm"] = new[] { "cawc", "cawj", "cawk", "cawm", "cawo", "cawr", "cawu" },
-            ["fi"] = new[] { "esy", "etb", "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq" },
+            ["fi"] = new[] { "etr", "eqn", "ewj", "ewm", "euk", "etk", "etm", "ewh", "ewp", "euw", "esu", "esr", "esw", "ets", "ewu", "evm", "ewq", "esx" },
             ["bqt"] = new[] { "rir" },
-            ["yr"] = new[] { "blwn", "blwp", "blwq", "blxa", "ltz" },
+            ["yr"] = new[] { "blwn", "blxa", "ltz" },
             ["fy"] = new[] { "bgtm" },
             ["bql"] = new[] { "ccab", "bqwi", "bqwk", "bqwe", "bqwl", "UpdateSkill", "Clear" },
             // 伤害来自哪个被动 / 装备 / 遗物 / Buff
@@ -34,12 +34,15 @@ namespace DBModKit
             ["rv"] = new[] { "bjom", "jty", "bjog", "bjox", "jrz", "jsh", "Init", "kb927266add98463f9cab8ad8c79d5b4d", "bjok", "bjpo", "kf566ee1864d54b6f94e12f92a64cd5f0", "k96186d62fa0f4db1bd594ffd4d560d94", "k8fbdb5450d25459dbc4e24e6accfa9b7" },
             ["AttackType"] = new[] { "Normal", "Skill", "Buff", "AttackEffect", "TrueDamage" },
             ["DamageSourceKind"] = new[] { "Default", "ActiveSkill", "Aura", "Status", "Reflect", "PassiveProc", "IllusoryWeapon" },
-            ["xa"] = new[] { "bljw", "kwz" },
+            ["xa"] = new[] { "kwz" },
             ["xb"] = new[] { "bljz", "blka", "blkc", "blkd", "blke", "blkf" },
             ["wh"] = new[] { "blck" },
             ["boi"] = new[] { "bqfr", "qqy" },
             ["ProgressCombatFact"] = new[] { "Amount", "ShieldDamage", "SkillId", "Active", "Critical", "Normal" },
-            ["RoleState"] = new[] { "Attack", "Dead" },
+            // 存活判定（fix/rest-alive）
+            ["RoleState"] = new[] { "Attack", "Dead", "None" },
+            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim", "nik" },
+
             ["RoleType"] = new[] { "King", "Summon" },
             ["cna"] = new[] { "wfx", "wgh" },
             ["cmy"] = new string[0],
@@ -47,11 +50,11 @@ namespace DBModKit
             ["LeaderboardUploadStage"] = new string[0],
             ["gb"] = new[]
             {
-                "hp", "maxHp", "authorityId", "fja", "fjh", "localRoleBuffDic", "fmo", "fll", "fhv", "cbar", "cbau", "cazw", "ccqk", "roleName", "cazt", "bgwi", "fhw", "cbas", "roleType",
+                "maxHp", "authorityId", "fja", "fjh", "localRoleBuffDic", "fmo", "fll", "fhv", "cbar", "cbau", "cazw", "ccqk", "roleName", "cazt", "bgwi", "fhw", "cbas", "roleType",
                 "henShinSkillId", "timer", "flg", "flh", "isCheckAttack",
                 "enemyDefeatedEvent", "activeSkillCastEvent", "criticalEvent", "dogeEvent",
                 "cbat", "cbak", "cbaj", "cbai", "cazv", "cbaf", "cbag", "cbae", "cbal", "cbap", "cazs", "fjp", "fix",
-                "localActiveSkillCastEvent", "fda", "fdw", "roleBuffManager", "fja",
+                "localActiveSkillCastEvent", "fda", "fdw", "roleBuffManager",
                 "fhl", "fhh", "fku", "fmk", "flk", "fli", "fhu", "fht", "fhx", "overrideAnimSkillId",
             },
             ["jn"] = new[]
@@ -59,8 +62,8 @@ namespace DBModKit
                 "heroType", "hkd", "cbfp", "bhuc", "bhud", "gxh", "AttackUpdate", "addDamagePercent", "addBossEnemy", "addEliteEnemy", "addNormalEnemy",
                 "gzo", "keaf938edf87a4ca0bda5dd39516ee177", "kde6da8b1a56d461eb29465cb3e5d918f",
                 "gxk", "grj", "CmdPickItem", "playerAttribute", "roleSkillList", "han", "onPlayerLevelUp", "onPlayerRelife", "addBagItemEvent",
-                "gxm", "gxp", "gyu", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
-                "dieEvent", "fch", "fjb", "CmdCreateSkill", "gxq", "gxn", "gqq",
+                "gxp", "gyu", "CmdAddNearbyHumanityShield", "onTeammateLevelUp", "CmdCreateItemByPosWithNum",
+                "dieEvent", "fch", "CmdCreateSkill", "gxq", "gxn", "gqq",
             },
             ["EnemyDefeatContext"] = new[] { "IsBoss", "IsElite" },
             ["MyServerNetworkManager"] = new[] { "iee", "cbhf" },
@@ -68,8 +71,10 @@ namespace DBModKit
             ["ClientNetOperation"] = new[] { "OnStartGame", "OnStartRest", "EnemyEnterTip", "OnGameOver" },
             ["RemainsData"] = new[] { "grade", "conditions", "isUnique", "isTeam", "runAcquireLimit", "mapTypes" },
             // 掉落物拾取
-            ["xp"] = new[] { "blqm", "lky" },
-            ["xq"] = new[] { "blqs", "blqt", "blqu", "blqw" },
+            ["xp"] = new[] { "blqm", "lky", "blqq" },
+            ["xq"] = new[] { "blqs", "blqt", "blqu", "blqw", "blqr" },
+            ["ia"] = new[] { "bhlf" },
+            ["hz"] = new[] { "gkl" },
             ["blz"] = new[] { "pto", "bpgp", "bpgq", "bpgu", "pub", "kcefd84e16ca4427e8e6dc04ff97dba26", "kdf628c43e70a40fe85eaae555f9920bd", "k0c06cbab815e4d3492ea653c5b3eeb74" },
             ["AudioManager"] = new[] { "dtw" },
             ["ItemType"] = new[] { "Gold", "Gem", "STRBook", "Active_Book_D", "Passsive_Book_D", "GoldCoinBag_LV1", "Talisman_Roar", "Card_0" },
@@ -109,7 +114,7 @@ namespace DBModKit
             ["yl"] = new[] { "lqa", "lqe" },
             ["EquipSkillType"] = new[] { "None" },
             // Mod 资源
-            ["u"] = new[] { "drk", "bfxm", "bfxn" },
+            ["u"] = new[] { "drk" },
             // 施法动作
             ["wd"] = new[] { "bkvb" },
             // 自定义主动技能
@@ -124,7 +129,7 @@ namespace DBModKit
             {
                 "brxq", "bryk", "bryh", "brxs", "brxp", "ccbc", "k0636921b0a4f458184fb3601e9d6bfc5", "k2674dccedecc4bbd85644f1691568004",
                 "k8a3f4d22be43420e8f3f10e2c104c8be", "k83c9fca3c02c4d88a95acc1f7a4ae12b", "k466b9b05c494462b900f24559faddcb7",
-                "k63b7bfca10ee40168d57f49cd3008712", "kc0f806fbbb7940de9a2c9d3daeb9b13a", "brxv", "bryb", "bryc", "bryr",
+                "k63b7bfca10ee40168d57f49cd3008712", "kc0f806fbbb7940de9a2c9d3daeb9b13a", "brxv", "bryb", "bryr",
                 "k74eab15ac5504b2a983137c8647eeea5", "lzo", "rsa", "brxr",
             },
             // 英雄专属技能：buff、重试波次、波次配置、开场界面（被动基类 qp、bff、AttackType、DamageSourceKind 在上面，
@@ -137,7 +142,6 @@ namespace DBModKit
             ["bza"] = new[] { "bgmh" },
             ["byt"] = new[] { "svw" },
             ["PlayerDamageFeedbackKind"] = new string[0],
-            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim" },
             ["ActiveSkillData"] = new[]
             {
                 "tags", "indicator", "castingRange", "range", "cd", "canAuto", "icon",
@@ -180,12 +184,13 @@ namespace DBModKit
             ("CardData", new[] { "capacity", "progress" }),
         };
 
-        // 独立检查失败仅停用自动锻造；反射签名由安装过程再次核验。
+        // 独立检查失败仅停用自动锻造。
         public static List<string> FindForgingMissing()
         {
+            var forgingTier = NestedTypeName("yl", "ForgingTier");
             var required = new (string type, string[] members)[] {
-                ("yl", new[] { "lsc", "lsd" }), ("yl+ForgingTier", new[] { "Normal", "Gold" }),
-                ("cew", new[] { "udz", "uej", "bupb", "bgmh" }),
+                (forgingTier, new[] { "Normal", "Gold" }),
+                ("cew", new[] { "bgmh" }),
                 ("RoguelikeUIData", new[] { "name", "quality", "data" }),
                 ("cm", new[] { "cawm" }), ("xf", new[] { "blli" }), ("vy", new[] { "cbkr" }),
                 ("ForgingData", new[] { "type", "isPercent" }),
@@ -196,6 +201,15 @@ namespace DBModKit
                 if (type == null) missing.Add(item.type);
                 else foreach (string member in item.members) if (!HasMember(type, member)) missing.Add(item.type + "." + member);
             }
+            CheckSignature("yl", "lsc", new[] { forgingTier }, "System.Void", missing);
+            CheckSignature("yl", "lsd", new[] { "RoguelikeUIData" }, "System.Void", missing);
+            CheckSignature("cew", "udz", new[]
+            {
+                "RoguelikeUIData[]", "System.Action`1[RoguelikeUIData]", "System.String", NestedTypeName("cew", "RefreshActionEvent"),
+                "System.Action", "System.Single", ListTypeName(NestedTypeName("dk", "TeamBuildData")), "System.String",
+            }, "System.Void", missing);
+            CheckSignature("cew", "uej", new[] { "RoguelikeUIData" }, "System.Void", missing);
+            CheckField("cew", "bupb", "System.Action`1[RoguelikeUIData]", missing);
             return missing;
         }
 
@@ -236,32 +250,109 @@ namespace DBModKit
                         missing.Add($"{kv.Key}.{member}");
             }
 
-            // 自动施法和选目标还要核对完整参数与返回类型。
-            var skillUtility = AccessTools.TypeByName("fi");
-            if (skillUtility != null)
+            // 自动施法与致命伤害结算。
+            CheckSignature("fi", "esy", new[] { "ActiveSkillEnum", "jn", "System.Int32" }, "System.Boolean", missing, isStatic: true);
+            CheckSignature("fi", "etb", new[] { "jn", "System.Single", "System.Boolean" }, "gb", missing, isStatic: true);
+            CheckSignature("vy", "kth", Array.Empty<string>(), "System.Single", missing, isStatic: true);
+            CheckSignature("vz", "kuu", new[] { "System.Double" }, "System.Int64", missing, isStatic: true);
+            CheckSignature("gb", "fjb", new[]
             {
-                CheckSignature(skillUtility, "esy", new[] { "ActiveSkillEnum", "jn", "Int32" }, "Boolean", missing);
-                CheckSignature(skillUtility, "etb", new[] { "jn", "Single", "Boolean" }, "gb", missing);
+                "System.Double", "AttackType", "gb", "System.Single", "System.Boolean", "System.Boolean", "RoleHitFeedbackType",
+                "ActiveSkillEnum", "in " + NestedTypeName("boi", "Origin"), "PlayerDamageFeedbackKind",
+            }, "System.Int64", missing);
+
+            // 三选一卡片和 Mod 资源。
+            CheckSignature("ceq", "ucp", new[] { "RoguelikeUIData", "System.Int32", "System.Boolean", "System.Int32" }, "System.Void", missing);
+            CheckField("ceq", "iconImg", "UnityEngine.UI.Image", missing);
+            CheckSignature("UnityEngine.Resources", "Load", new[] { "System.String", "System.Type" }, "UnityEngine.Object", missing, isStatic: true);
+
+            // 角色模式与网络控制权。
+            CheckField("PlayerModeBase", "playerBase", "jn", missing);
+            var authority = AccessTools.TypeByName("dbd")?.GetProperty("ccqj", DeclaredMembers | BindingFlags.Instance);
+            if (authority?.PropertyType != typeof(bool) || authority.GetGetMethod() == null)
+                missing.Add("dbd.ccqj (System.Boolean 属性，需公开可读)");
+
+            // 男枪容量与弹药（fix/shotgun-capacity）
+            CheckSignature("PlayerShotgunMode", "qbv", Array.Empty<string>(), "System.Void", missing);
+            CheckField("PlayerShotgunMode", "bpob", "bnc", missing);
+            CheckSignature("bnc", "qit", new[] { "System.Int32", "System.Boolean" }, "System.Void", missing);
+            CheckSignature("bnc", "qjb", Array.Empty<string>(), "System.Void", missing);
+            CheckSignature("bnc", "qjc", new[] { "System.Int32", "System.Boolean" }, "System.Void", missing);
+            var ammoType = AccessTools.TypeByName("bnc");
+            foreach (var name in new[] { "bpwk", "bpwl" })
+            {
+                var property = ammoType?.GetProperty(name, DeclaredMembers | BindingFlags.Instance);
+                if (property?.PropertyType != typeof(int) || property.GetGetMethod() == null)
+                    missing.Add($"bnc.{name} (System.Int32 属性，需公开可读)");
             }
+            CheckSignature("ri", "jof", new[] { "PlayerShotgunMode" }, "System.Int32", missing, isStatic: true);
+
+            // 技能形态：撕咬成长、炸弹初始化与噬魂一击。
+            var biteGrowth = AccessTools.TypeByName("jn")?.GetProperty("cbfm", DeclaredMembers | BindingFlags.Instance);
+            if (biteGrowth?.PropertyType != typeof(long) || !biteGrowth.CanRead || !biteGrowth.CanWrite)
+                missing.Add("jn.cbfm (System.Int64 属性，需可读写)");
+            CheckSignature("gb", "fjm", new[] { "System.Int64" }, "System.Void", missing);
+            CheckSignature("PlayerBiteMode", "plr", Array.Empty<string>(), "System.Void", missing);
+            CheckSignature("btj", "InitSkill", new[]
+            {
+                "ActiveSkillEnum", "gb", "UnityEngine.Vector3", "ActiveSkillData", "System.Int32", "System.Single", "System.Single",
+            }, "System.Void", missing);
+            CheckField("btj", "brvt", "System.Single", missing);
+            CheckField("btj", "brvu", "UnityEngine.GameObject", missing);
+            CheckSignature("PlayerKoboldMode", "pxz", Array.Empty<string>(), "System.Void", missing);
+            CheckField("PlayerKoboldMode", "bpjy", "System.Boolean", missing);
+            CheckSignature("PlayerKoboldMode", "pxv", new[] { "gb" }, "System.Void", missing);
+            CheckSignature("PlayerKoboldMode", "pxw", new[] { "System.Int32" }, "System.Void", missing);
+            CheckSignature("PlayerKoboldMode", "pln", new[] { "System.Int64" }, "System.Int64", missing);
+            CheckField("PlayerThunderMode", "maxOrbCount", "System.Int32", missing);
+
+            // 其余反射访问：属性加成、遗物工厂、血量、预警、技能表及特效池。
+            CheckSignature("fi", "exe", new[] { "System.String", "System.Int32" }, "System.Void", missing, isStatic: true);
+            CheckSignature("jn", "gxm", new[] { "System.String" }, "bax", missing, isStatic: true);
+            CheckField("gb", "hp", "System.Int64", missing);
+            CheckField("xa", "bljw", ListTypeName("xb"), missing);
+            CheckField("yr", "blwp", "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[System.Object]]", missing);
+            CheckField("yr", "blwq", "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[System.Object]]", missing);
+            CheckField("btt", "bryc", "System.Single[]", missing);
+            CheckField("u", "bfxm", "System.Collections.Generic.Dictionary`2[System.String,UnityEngine.GameObject]", missing, isStatic: true);
+            CheckField("u", "bfxn", "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.Queue`1[UnityEngine.GameObject]]", missing, isStatic: true);
             return missing;
         }
 
         private static bool HasMember(Type type, string name)
         {
-            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            const BindingFlags all = DeclaredMembers | BindingFlags.Instance | BindingFlags.Static;
             for (var t = type; t != null; t = t.BaseType)
                 if (t.GetMember(name, all).Length > 0)
                     return true;
             return false;
         }
 
-        private static void CheckSignature(Type type, string name, string[] parameters, string returns, List<string> missing)
+        private const BindingFlags DeclaredMembers = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+
+        // 外层及元素类型名作为实参传入，供 Remap 识别。嵌套声明仍按 Remap README 复核。
+        private static string NestedTypeName(string declaringType, string nestedType) => $"{declaringType}+{nestedType}";
+
+        private static string ListTypeName(string elementType) => $"{typeof(List<>).FullName}[{elementType}]";
+
+        private static void CheckSignature(string typeName, string name, string[] parameters, string returns, List<string> missing, bool isStatic = false)
         {
-            var ok = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
-                .Any(m => m.Name == name
-                    && m.ReturnType.Name == returns
-                    && m.GetParameters().Select(p => p.ParameterType.Name).SequenceEqual(parameters));
-            if (!ok) missing.Add($"{type.FullName}.{name}({string.Join(", ", parameters)}) 签名");
+            var flags = DeclaredMembers | (isStatic ? BindingFlags.Static : BindingFlags.Instance);
+            var type = AccessTools.TypeByName(typeName);
+            var ok = type?.GetMethods(flags).Any(m => m.Name == name && !m.IsGenericMethod
+                && m.ReturnType.ToString() == returns
+                && m.GetParameters().Select(p => p.IsIn && p.ParameterType.IsByRef && !p.IsOut
+                    ? $"in {p.ParameterType.GetElementType()}"
+                    : p.ParameterType.ToString()).SequenceEqual(parameters)) == true;
+            if (!ok) missing.Add($"{typeName}.{name}({string.Join(", ", parameters)}) 签名");
+        }
+
+        private static void CheckField(string typeName, string name, string fieldType, List<string> missing, bool isStatic = false)
+        {
+            var flags = DeclaredMembers | (isStatic ? BindingFlags.Static : BindingFlags.Instance);
+            var field = AccessTools.TypeByName(typeName)?.GetField(name, flags);
+            if (field?.FieldType.ToString() != fieldType)
+                missing.Add($"{typeName}.{name} ({fieldType} 字段)");
         }
     }
 }

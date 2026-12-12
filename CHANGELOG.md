@@ -5,6 +5,18 @@
 
 [English](#english)
 
+## 0.49 的改动
+
+适配游戏 7.22。工坊用户请退出游戏并重新运行运行环境条目里的 `install.bat`。压缩包用户可覆盖安装新版「仅插件」包。
+
+- **防守模式核心遗物。** 满包也能在 2.5 米内手动领取自己的核心遗物。AutoPickup 会把核心奖励留给你比较、翻页和选择。
+- **男枪扩容与弹药条。** 战术装填可按扩容后的容量补满，弹药条随容量调整。基础容量最多 12 发，原版弹匣卡另计。升容时增加空槽，降容时截掉多余弹药。
+- **海克斯重试漏弹。** 单人重试回商店后，待选海克斯和待开的属性锻造会等原版选择结束，再在同一次休息弹出。局内关闭海克斯后，重试也保持停用。
+- **休息阶段的存活判定。** 「波次结束」规则、海克斯的金币供养和果汁盒等效果可识别仍存活的玩家。慢炖、晾衣绳、回响等追加攻击按战斗状态触发。
+- **保命取整与兼容检查。** 保命估算按游戏规则取整，特殊伤害修正和联机同步仍可能带来偏差。启动时会检查更多接口，提早发现保命、男枪、锻造等功能的不兼容。
+
+本版已通过编译。此前三个修复分支检查到主菜单。以上五项都没有进局实测，遇到问题请从「Mod」列表导出报告反馈。
+
 ## 0.48 的改动
 
 - **DBModKit 0.48.0 适配游戏 7.22。** 工坊用户请退出游戏并重新运行运行环境条目里的 `install.bat`。压缩包用户可覆盖安装新版「仅插件」包。已验证编译、主菜单启动和 Mod 加载。局内玩法、联机和存档仍待实测。
@@ -140,6 +152,18 @@ Hextech 从 0.3.0 直接跳到 0.31.0，中间的 0.4.0–0.8.0 是开发中的�
 
 Changes in each suite release, newest first. Per-mod details are in each mod's `CHANGELOG.en.md` in the source.
 The game version each release supports is listed in the [latest release notes](RELEASE_NOTES.md).
+
+## Changes in 0.49
+
+Supports game version 7.22. Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files.
+
+- **Defense mode core relics.** You can claim your own core relic within 2.5 meters with a full bag. AutoPickup leaves core rewards for you to compare, browse, and choose manually.
+- **Shotgun capacity and ammo bar.** Tactical reload fills the expanded magazine, and the ammo bar follows the current capacity. Base capacity caps at 12 shells, plus vanilla magazine card bonuses. Increasing capacity adds empty slots. Decreasing it trims excess ammo.
+- **Missing Hextech rewards after retries.** After a solo retry returns you to the shop, queued Hextech picks and attribute forging open during the same break once the game's choice panel is free. Hextech stays off through retries if you turned it off mid-run.
+- **Living players during breaks.** Wave-end rules and Hextech effects such as gold donations and Juice Box can recognize living players. Extra attacks such as Slow Cook, Clothesline, and Echo check the combat state before triggering.
+- **Fatal-hit rounding and compatibility checks.** Fatal-hit protection estimates use the game's rounding rules. Special damage modifiers and multiplayer sync can still affect accuracy. Startup checks cover more game interfaces used by fatal-hit protection, shotgun ammo, forging, and other features.
+
+This release passed the build. Three earlier fix branches were checked through main-menu startup. These five changes still need in-match testing. Please export a report from the Mod list if you run into a problem.
 
 ## Changes in 0.48
 

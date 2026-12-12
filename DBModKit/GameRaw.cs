@@ -26,7 +26,19 @@ namespace DBModKit
         private static readonly AccessTools.FieldRef<gb, long> roleHp = AccessTools.FieldRefAccess<gb, long>("hp");
         public static long Hp(Component r) => roleHp((gb)r);
         public static long MaxHp(Component r) => ((gb)r).maxHp;
-        public static bool IsAlive(Component r) => r != null && ((gb)r).cbar != null && ((gb)r).fll();
+        public static bool IsAlive(Component r)
+        {
+            if (r == null) return false;
+            var role = (gb)r;
+            if (role.cbar == null || !role.gameObject.activeInHierarchy || role.cbas == RoleState.None || role.flk())
+                return false;
+
+            // 保留原生在场检查，休息阶段仍按角色状态判定存活。
+            var mode = role.cbau;
+            return (object)mode == null || mode.nik();
+        }
+
+        public static bool CanBeCombatTarget(Component r) => r != null && ((gb)r).cbar != null && ((gb)r).fll();
         public static Vector3 Position(Component r) => ((gb)r).cbar.position;
         // 水平距离
         public static float Distance(Component from, Vector3 to) => ((gb)from).fhv(to);
@@ -576,8 +588,9 @@ namespace DBModKit
             {
                 var o = kv.Value;
                 if (o == null) continue;
-                // xp.lky：公共物品、自己的物品，或物主允许共享时能捡（服务器 jn.hlj 用同样的判断）
-                output.Add(new LootItem(o.blqs, (int)o.blqu, o.blqw, xp.lky(o), fi.ewj(o.blqu), fi.ewm(o.blqu)));
+                bool coreRelic = IsCoreRelic(o);
+                output.Add(new LootItem(o.blqs, (int)o.blqu, o.blqw, xp.lky(o),
+                    !coreRelic && fi.ewj(o.blqu), fi.ewm(o.blqu), coreRelic));
             }
         }
 
@@ -592,8 +605,33 @@ namespace DBModKit
         // 护符需按键拾取（设置项 IsKeyPickTalisman）；关掉时护符靠碰到自动拾取，按 C 也不捡
         public static bool KeyPickTalisman() => vy.bkky;
 
-        // CmdPickItem 由服务器 jn.hlj 处理：只检查物主，不检查距离，距离要自己限制
-        public static void PickItem(Component p, uint id) => ((jn)p).CmdPickItem(id);
+        private static bool IsCoreRelic(xq item) => item.blqr?.bhlf == true;
+
+        // bxb.sjt：距离 → 拾取权限 → 背包。核心遗物走防守模式的单独奖励流程。
+        public static PickResult TryPickItem(Component p, LootItem item)
+        {
+            var player = (jn)p;
+            var drops = cm.cawr;
+            xq drop = null;
+            drops?.blqm.TryGetValue(item.Id, out drop);
+            var position = drop?.blqw ?? item.Position;
+            bool coreRelic = drop == null ? item.IsCoreRelic : IsCoreRelic(drop);
+            float distance = Distance(player, position);
+            if (coreRelic)
+            {
+                // xp.lkz 和防守服的确认还用同步位置；主机上的模拟角色可能有两个位置。
+                if (distance > Loot.CoreRelicPickRange ||
+                    fi.esx(hz.gkl(player), position) > Loot.CoreRelicPickRange)
+                    return PickResult.TooFar;
+            }
+            if (drops?.blqq != true && !(distance < Loot.PickRange)) return PickResult.TooFar;
+            if (!(drop == null ? item.Pickable : xp.lky(drop))) return PickResult.NotYours;
+
+            bool usesBagSlot = drop == null ? item.UsesBagSlot : !coreRelic && fi.ewj(drop.blqu);
+            if (usesBagSlot && BagCount(player) >= Loot.BagSize) return PickResult.BagFull;
+            player.CmdPickItem(item.Id);
+            return PickResult.Requested;
+        }
 
         public static void PlayPickSound() => cc.dws<AudioManager>()?.dtw("Audio/Battle_Audio/UI/拾取物品", 0.9f);
 
@@ -2438,134 +2476,36 @@ namespace DBModKit
         // gb.fdw：护甲（会刷新属性面板）
         public static void AddArmor(Component p, int amount) => ((gb)p).fdw(amount);
 
-        // ---- 男枪（PlayerShotgunMode，普攻组件）的弹药 bcc ----
-        // bgac 弹数（私有 setter）、bgad 装填中、bgae 装填进度；上限是编译期常量 2（bnc.bpwi）。真方法：lpy 消耗、lpz 开始装填、
-        // lqb 推进装填（满了直接 bgac = 2）、lqc 冲锋 +1（Min(2, …)）、lpx 补满、lqd 远端同步（Clamp 0..2）；其余同签名的都是诱饵。
-        // huq 里空闲时"弹数 < 2 且停了 tacticalReloadDelay 秒"就战术装填；llk 把 bgac | (装填中 ? 4 : 0) 发给别人（弹数 ≥ 4 会溢出到装填位）。
-        // 弹药 UI bij：mwj 建 2 个弹壳（bhro / bhrp，readonly 数组），LateUpdate 按 bhro.Length 逐个上色
+        // ---- 男枪弹药：原生容量统一供装填、同步和弹药条使用 ----
         private static readonly AccessTools.FieldRef<PlayerShotgunMode, bnc> shotgunAmmo = AccessTools.FieldRefAccess<PlayerShotgunMode, bnc>("bpob");
-        private static readonly AccessTools.FieldRef<PlayerShotgunMode, float> shotgunIdle = AccessTools.FieldRefAccess<PlayerShotgunMode, float>("bpoj");
-        private static readonly AccessTools.FieldRef<PlayerShotgunMode, float> tacticalDelay = AccessTools.FieldRefAccess<PlayerShotgunMode, float>("tacticalReloadDelay");
-        private static readonly AccessTools.FieldRef<bnc, bool> ammoReloading = AccessTools.FieldRefAccess<bnc, bool>("<bpwm>k__BackingField");
-        private static readonly AccessTools.FieldRef<bnc, float> ammoProgress = AccessTools.FieldRefAccess<bnc, float>("<bpwn>k__BackingField");
-        private static readonly AccessTools.FieldRef<bnc, int> ammoCount = AccessTools.FieldRefAccess<bnc, int>("<bpwl>k__BackingField");
-        private static readonly AccessTools.FieldRef<gb, RoleModeBase> roleMode = AccessTools.FieldRefAccess<gb, RoleModeBase>("roleModeBase");
 
-        // 本地玩家的弹药对象（不是男枪时为 null）
         public static object LocalShotgunAmmo()
         {
-            var p = vy.cbkr;
-            return p != null && roleMode(p) is PlayerShotgunMode m ? shotgunAmmo(m) : null;
+            var player = vy.cbkr;
+            return player != null && player.cbau is PlayerShotgunMode mode ? shotgunAmmo(mode) : null;
         }
 
-        public static int AmmoCount(object ammo) => ammoCount((bnc)ammo);
+        public static int AmmoCount(object ammo) => ((bnc)ammo).bpwl;
 
-        // 以下几个替换 bcc 的真方法（补丁前缀里调用，只用于本地玩家的弹药），max 换掉原来的 2
-        public static void AmmoStartReload(object a, int max)
+        public static bool IsLocalShotgun(object mode)
         {
-            var b = (bnc)a;
-            if (ammoCount(b) >= max || ammoReloading(b)) return;
-            ammoReloading(b) = true;
-            ammoProgress(b) = 0f;
+            var player = ((PlayerShotgunMode)mode).playerBase;
+            return player != null && player == vy.cbkr && player.ccqj;
         }
 
-        public static bool AmmoAdvanceReload(object a, float dt, float speed, float duration, int max)
+        public static void ApplyShotgunCapacity(object mode, int baseCapacity)
         {
-            var b = (bnc)a;
-            if (!ammoReloading(b)) return false;
-            ammoProgress(b) = Mathf.Clamp01(ammoProgress(b) + Mathf.Max(0f, dt) * Mathf.Max(0.1f, speed) / Mathf.Max(0.1f, duration));
-            if (ammoProgress(b) < 1f) return false;
-            ammoCount(b) = max;
-            b.qiz();
-            return true;
+            var shotgun = (PlayerShotgunMode)mode;
+            // 只刷新容量。暴伤跨档新增的空槽由正常装填或冲锋补上。
+            shotgunAmmo(shotgun).qit(baseCapacity + ri.jof(shotgun), false);
         }
 
-        public static void AmmoAdd(object a, int n, int max)
+        public static void AmmoAdd(object ammo, int count)
         {
-            var b = (bnc)a;
-            ammoCount(b) = Math.Min(max, ammoCount(b) + n);
-            b.qiz();
+            var magazine = (bnc)ammo;
+            int extra = Math.Min(count, magazine.bpwk - magazine.bpwl);
+            magazine.qjc(magazine.bpwl + extra, false);
         }
-
-        public static void AmmoFill(object a, int max)
-        {
-            var b = (bnc)a;
-            ammoCount(b) = max;
-            b.qiz();
-        }
-
-        // huq 之后：弹数在 2 以上但没满时，原版不会战术装填，这里补上
-        public static void AmmoTacticalReload(object mode, int max)
-        {
-            var m = (PlayerShotgunMode)mode;
-            var b = shotgunAmmo(m);
-            var p = m.playerBase;
-            if (p == null || p != vy.cbkr || p.flk() || ammoReloading(b)) return;
-            if (p.cbas != RoleState.Idle && p.cbas != RoleState.Run) return;
-            int n = ammoCount(b);
-            if (n >= 2 && n < max && shotgunIdle(m) >= tacticalDelay(m)) AmmoStartReload(b, max);
-        }
-
-        public static bool IsLocalShotgun(object mode) => mode is PlayerShotgunMode m && m.playerBase != null && m.playerBase == vy.cbkr;
-
-        // llk 的替代：发给别人的弹数截到 3，免得溢出到"装填中"那一位
-        private static readonly AccessTools.FieldRef<PlayerShotgunMode, int> ammoSent = AccessTools.FieldRefAccess<PlayerShotgunMode, int>("bpop");
-
-        public static void AmmoSync(object mode)
-        {
-            var m = (PlayerShotgunMode)mode;
-            if (!m.playerBase.ccqj) return;
-            var b = shotgunAmmo(m);
-            int num = Math.Min(3, ammoCount(b)) | (ammoReloading(b) ? 4 : 0);
-            if (num != ammoSent(m) && m.playerBase.fmq(num)) ammoSent(m) = num;
-        }
-
-        // 弹药 UI：弹壳不够 max 个时照 mwj 的样子补上（多的删掉，最少 2 个）
-        private static readonly FieldInfo uiShells = AccessTools.Field(typeof(bww), "bsqt");
-        private static readonly FieldInfo uiBrass = AccessTools.Field(typeof(bww), "bsqu");
-        private static readonly AccessTools.FieldRef<bww, RectTransform> uiRoot = AccessTools.FieldRefAccess<bww, RectTransform>("bsqr");
-
-        public static void AmmoUi(object ui, int max)
-        {
-            var u = (bww)ui;
-            var shells = (UnityEngine.UI.Image[])uiShells.GetValue(u);
-            int want = Math.Max(2, max);
-            if (shells == null || shells.Length == want) return;
-            var brass = (UnityEngine.UI.Image[])uiBrass.GetValue(u);
-            var newShells = new UnityEngine.UI.Image[want];
-            var newBrass = new UnityEngine.UI.Image[want];
-            for (int n = 0; n < want; n++)
-            {
-                if (n < shells.Length)
-                {
-                    newShells[n] = shells[n];
-                    newBrass[n] = brass[n];
-                    continue;
-                }
-                var socket = NewImage("ShellSocket" + n, uiRoot(u), new Vector2(-31f + n * 23f, 0f), new Vector2(13f, 22f), new Color(0.045f, 0.06f, 0.065f, 0.95f));
-                socket.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -38f);
-                newShells[n] = NewImage("Shell", socket.rectTransform, new Vector2(0f, 2f), new Vector2(9f, 14f), new Color(0.9f, 0.32f, 0.1f));
-                newBrass[n] = NewImage("Brass", socket.rectTransform, new Vector2(0f, -7f), new Vector2(11f, 4f), new Color(1f, 0.73f, 0.3f));
-            }
-            for (int n = want; n < shells.Length; n++)
-                if (shells[n] != null) UnityEngine.Object.Destroy(shells[n].transform.parent.gameObject);
-            uiShells.SetValue(u, newShells);
-            uiBrass.SetValue(u, newBrass);
-        }
-
-        private static UnityEngine.UI.Image NewImage(string name, Transform parent, Vector2 pos, Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
-            go.transform.SetParent(parent, false);
-            var img = go.GetComponent<UnityEngine.UI.Image>();
-            img.raycastTarget = false;
-            img.color = color;
-            img.rectTransform.sizeDelta = size;
-            img.rectTransform.anchoredPosition = pos;
-            return img;
-        }
-
-        public static bool IsLocalAmmoUi(object ui) => ui is bww u && u != null && LocalShotgunAmmo() != null;
 
         // 多重攻击：多重攻击被动（B多重攻击）就是 attackNum += n，再 CmdAttackNum 同步
         public static void AddAttackNum(Component p, int n)

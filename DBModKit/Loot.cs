@@ -33,19 +33,22 @@ namespace DBModKit
         public int ItemType { get; }
         public LootKind Kind { get; }
         public Vector3 Position { get; }
-        /// <summary>自己能捡（公共物品、自己的物品，或物主允许共享）。</summary>
+        /// <summary>读取时通过了游戏的拾取权限检查。防守模式还会检查区域，核心遗物还会检查距离。</summary>
         public bool Pickable { get; }
         /// <summary>捡起后占背包格子（背包 6 格）。</summary>
         public bool UsesBagSlot { get; }
+        /// <summary>防守模式的核心遗物奖励，应由玩家手动选择。</summary>
+        public bool IsCoreRelic { get; }
         public string Name => ModKit.Compatible ? GameRaw.ItemName(ItemType) : ItemType.ToString();
 
-        internal LootItem(uint id, int itemType, Vector3 position, bool pickable, bool usesBagSlot, bool talisman)
+        internal LootItem(uint id, int itemType, Vector3 position, bool pickable, bool usesBagSlot, bool talisman, bool isCoreRelic)
         {
             Id = id;
             ItemType = itemType;
             Position = position;
             Pickable = pickable;
             UsesBagSlot = usesBagSlot;
+            IsCoreRelic = isCoreRelic;
             Kind = talisman ? LootKind.Talisman : KindOf(itemType);
         }
 
@@ -79,13 +82,13 @@ namespace DBModKit
     }
 
     /// <summary>
-    /// 地上的掉落物和拾取。只能捡本地玩家身边 <see cref="PickRange"/> 米内的东西，和按 C 键一样
-    /// （服务器不检查距离，所以由 ModKit 限制，Mod 不能隔空拾取）。
+    /// 地上的掉落物和拾取。和按 C 键一样，通常只拾取本地玩家身边的掉落物，核心遗物限 2.5 米。
     /// </summary>
     public static class Loot
     {
-        /// <summary>按 C 拾取的范围（bxb.sjt）。</summary>
+        /// <summary>普通掉落物按 C 拾取的默认范围。</summary>
         public const float PickRange = 5f;
+        internal const float CoreRelicPickRange = 2.5f;
         public const int BagSize = 6;
 
         private static readonly List<LootItem> buffer = new List<LootItem>();
@@ -122,11 +125,7 @@ namespace DBModKit
             var p = Game.LocalPlayer;
             if (p == null) return PickResult.NotInBattle;
             if (!GameRaw.CanPickNow(p.Native)) return PickResult.Dead;
-            if (!item.Pickable) return PickResult.NotYours;
-            if (GameRaw.Distance(p.Native, item.Position) >= PickRange) return PickResult.TooFar;
-            if (item.UsesBagSlot && GameRaw.BagCount(p.Native) >= BagSize) return PickResult.BagFull;
-            GameRaw.PickItem(p.Native, item.Id);
-            return PickResult.Requested;
+            return GameRaw.TryPickItem(p.Native, item);
         }
 
         /// <summary>游戏的拾取音效。</summary>

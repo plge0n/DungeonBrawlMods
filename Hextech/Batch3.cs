@@ -40,7 +40,7 @@ namespace Hextech
                 return;
             }
             float now = Time.time;
-            if (Has("slowcook") && inWave && now >= cookAt)
+            if (Has("slowcook") && inWave && now >= cookAt && me.CanBeCombatTarget)
             {
                 cookAt = now + 1f;
                 me.DamageArea((float)Math.Min(2e9, me.Attack * CookDamage), me.Position, CookRadius, null, 1f, spareTeammates: true);

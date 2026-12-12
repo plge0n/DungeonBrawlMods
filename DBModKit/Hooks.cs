@@ -72,26 +72,12 @@ namespace DBModKit
                 AccessTools.Method(typeof(ceq), "ucp", new[] { typeof(RoguelikeUIData), typeof(int), typeof(bool), typeof(int) }),
                 postfix: nameof(ChoiceIconHooks.CardPostfix));
 
-            // 男枪弹药 bcc：lpz 开始装填、lqb 推进装填、lqc 冲锋、lpx 补满（同签名的其他方法是诱饵）；
-            // PlayerShotgunMode.nhn 每帧（补战术装填）、llk 同步；bww.LateUpdate 弹药条。前 4 个都装上才算可用
+            // 男枪弹药：在原生容量刷新时合并卡牌和 Mod；装填、同步和 UI 都读取同一个容量。
             Shotgun.Available =
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（开始装填）",
-                    AccessTools.Method(typeof(bnc), "qiy", Type.EmptyTypes), prefix: nameof(ShotgunHooks.StartReloadPrefix))
-                && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（装填进度）",
-                    AccessTools.Method(typeof(bnc), "qja", new[] { typeof(float), typeof(float), typeof(float) }), prefix: nameof(ShotgunHooks.AdvanceReloadPrefix))
+                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（容量）",
+                    AccessTools.Method(typeof(PlayerShotgunMode), "qbv", Type.EmptyTypes), prefix: nameof(ShotgunHooks.CapacityPrefix))
                 && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（冲锋）",
-                    AccessTools.Method(typeof(bnc), "qjb", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix))
-                && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（补满）",
-                    AccessTools.Method(typeof(bnc), "qiw", Type.EmptyTypes), prefix: nameof(ShotgunHooks.FillPrefix));
-            if (Shotgun.Available)
-            {
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（战术装填）",
-                    AccessTools.Method(typeof(PlayerShotgunMode), "nhn", Type.EmptyTypes), postfix: nameof(ShotgunHooks.TickPostfix));
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（同步）",
-                    AccessTools.Method(typeof(PlayerShotgunMode), "qbw", Type.EmptyTypes), prefix: nameof(ShotgunHooks.SyncPrefix));
-                TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药条",
-                    AccessTools.Method(typeof(bww), "LateUpdate", Type.EmptyTypes), prefix: nameof(ShotgunHooks.UiPrefix));
-            }
+                    AccessTools.Method(typeof(bnc), "qjb", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix));
 
             // 沙漠死神噬魂一击的溅射：lkt 是强化普攻结算完、清除强化的方法（镜像 Boss 的子类在 GameRaw 里排除）
             // 致命伤害拦截：gb.fjb 是所有伤害最后结算的地方（怪物打本机、jn.hpx 远端伤害都走到这里）
@@ -1025,14 +1011,14 @@ namespace DBModKit
         private static double unsynced;
         private static float unsyncedUntil;
 
-        // iwl(伤害, 类型, 攻击方, 角度, 乘全局倍率, ...)：本地玩家这一下会死（伤害 ≥ 血 + 护盾）时问各个 Mod，有一个要拦就把伤害改成 0。
-        // 估算和 iwl 一致：e 为真时乘 vy.kth()，按 vz.kuu 四舍五入取整；破盾的额外伤害只打护盾，不影响会不会死。
-        // 已经死了不拦：iwr（持续伤害）和 lfr（远端伤害）不查死亡就进 iwl，死后 hp = 0 的任何伤害都会被当成致命
+        // gb.fjb 中本地玩家预估将受到致命伤害时询问各个 Mod，有一个要拦就把伤害改成 0。
+        // 估算使用原生全局倍率和取整；特殊状态、破盾和最低伤害仍由原生结算处理。
+        // gb.fjh（持续伤害）和 jn.hpx（远端伤害）也走这里，已死亡的玩家跳过拦截。
         internal static void SettlePrefix(gb __instance, ref double __0, bool __4)
         {
             if (!Combat.HasLethalGuards || __0 <= 0.0 || __instance.bgwi || (object)__instance != vy.cbkr) return;
             if (GameRaw.Hp(__instance) <= 0 || __instance.cbas == RoleState.Dead) return;
-            double damage = Math.Round(__0 * (__4 ? vy.kth() : 1f));
+            double damage = vz.kuu(__0 * (__4 ? vy.kth() : 1f));
             bool client = !dbw.bywk;
             if (client && Time.time > unsyncedUntil) unsynced = 0;
             double left = GameRaw.Hp(__instance) + GameRaw.Shield(__instance) - (client ? unsynced : 0);

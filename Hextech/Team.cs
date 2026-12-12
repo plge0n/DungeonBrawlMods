@@ -138,7 +138,7 @@ namespace Hextech
                 me.GiveInvulnerable(DivineInvulnerable);
                 foreach (var m in Near(me, DivineRadius)) Boom(me, m);
             }
-            if (Has("clothesline") && inWave && now >= lineAt)
+            if (Has("clothesline") && inWave && now >= lineAt && me.CanBeCombatTarget)
             {
                 lineAt = now + LineInterval;
                 Clothesline(me, now);
@@ -300,7 +300,7 @@ namespace Hextech
         // 音爆：被本 Mod 治疗、护盾、祝福的队友周围爆一圈
         private static void Boom(Player me, Player m)
         {
-            if (!Has("sonicboom") || !m.IsAlive) return;
+            if (!Has("sonicboom") || !m.CanBeCombatTarget) return;
             float now = Time.time;
             if (boomAt.TryGetValue(m, out var at) && now < at) return;
             boomAt[m] = now + BoomCooldown;

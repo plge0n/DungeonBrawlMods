@@ -8,13 +8,13 @@ namespace AutoPickup
 {
     // 战斗中自动拾取身边能捡的掉落物（自己的、公共的、队友设了共享的），等于替玩家按 C（范围不超过按 C 的 5 米），可以按类别过滤
     [BepInPlugin(Guid, Name, Version)]
-    [BepInDependency(ModKitPlugin.Guid, "0.12.0")]
+    [BepInDependency(ModKitPlugin.Guid, "0.49.0")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "plge0n.dungeonbrawl.autopickup";
         public const string Name = "AutoPickup";
         // 发布时同步修改 CHANGELOG.md；pack.ps1 从这里读取版本号
-        public const string Version = "0.1.0";
+        public const string Version = "0.49.0";
 
         // 发出请求后这么久物品还在地上，就再请求一次（联机延迟、服务器没处理）；请求这么多次还在就不再管它
         private const float RetryAfter = 1.5f;
@@ -129,6 +129,7 @@ namespace AutoPickup
 
         private static bool Wanted(LootItem item)
         {
+            if (item.IsCoreRelic) return false;
             if (!kinds.TryGetValue(item.Kind, out var entry) || !entry.Value) return false;
             // 护符：只有开了"护符需按键拾取"才需要我们捡，否则游戏自己会捡（经验之书例外，按 C 也会捡）
             return item.Kind != LootKind.Talisman || Loot.KeyPickTalisman || item.ItemType == 1406;

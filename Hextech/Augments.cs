@@ -280,13 +280,13 @@ namespace Hextech
             {
                 Id = "cannon", Name = "大炮", Origin = "大炮", Pool = AugmentPool.Signature, Tier = Tier.Gold, SkillId = ShotgunSkill, Series = "cannon", Rank = 2,
                 Ammo = new AmmoRule { Flat = 1, Dash = 2, PerCrit = 1f },
-                Lines = new[] { "弹药上限 +1，暴击伤害超过 150% 的部分每 100% 再 +1 发（最多 12 发）", "冲锋装填一次装 2 发" },
+                Lines = new[] { "弹药上限 +1，暴击伤害超过 150% 的部分每 100% 再 +1 发（基础容量最多 12 发，弹匣卡另计）", "冲锋装填一次装 2 发" },
             },
             new Augment
             {
                 Id = "cannon3", Name = "大炮·极", Origin = "大炮", Pool = AugmentPool.Signature, Tier = Tier.Prism, SkillId = ShotgunSkill, Series = "cannon", Rank = 3,
                 Ammo = new AmmoRule { Flat = 1, Dash = 2, PerCrit = 0.5f },
-                Lines = new[] { "弹药上限 +1，暴击伤害超过 150% 的部分每 50% 再 +1 发（最多 12 发）", "冲锋装填一次装 2 发" },
+                Lines = new[] { "弹药上限 +1，暴击伤害超过 150% 的部分每 50% 再 +1 发（基础容量最多 12 发，弹匣卡另计）", "冲锋装填一次装 2 发" },
             },
 
             // ---- 第三批：触发、属性、任务、代价（效果见 Batch3.cs 和 Engine 的击杀、属性互转）----
