@@ -26,7 +26,19 @@ namespace DBModKit
         private static readonly AccessTools.FieldRef<gb, long> roleHp = AccessTools.FieldRefAccess<gb, long>("hp");
         public static long Hp(Component r) => roleHp((gb)r);
         public static long MaxHp(Component r) => ((gb)r).maxHp;
-        public static bool IsAlive(Component r) => r != null && ((gb)r).cbar != null && ((gb)r).fll();
+        public static bool IsAlive(Component r)
+        {
+            if (r == null) return false;
+            var role = (gb)r;
+            if (role.cbar == null || !role.gameObject.activeInHierarchy || role.cbas == RoleState.None || role.flk())
+                return false;
+
+            // 保留原生在场检查，休息阶段仍按角色状态判定存活。
+            var mode = role.cbau;
+            return (object)mode == null || mode.nik();
+        }
+
+        public static bool CanBeCombatTarget(Component r) => r != null && ((gb)r).cbar != null && ((gb)r).fll();
         public static Vector3 Position(Component r) => ((gb)r).cbar.position;
         // 水平距离
         public static float Distance(Component from, Vector3 to) => ((gb)from).fhv(to);

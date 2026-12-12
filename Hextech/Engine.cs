@@ -682,7 +682,7 @@ namespace Hextech
         {
             if (!Picked("porcupine")) return;
             var player = Game.LocalPlayer;
-            if (player == null || !player.IsAlive) return;
+            if (player == null || !player.CanBeCombatTarget) return;
             run.PorcupineStored += e.Amount;
             double need = player.MaxHp * Augments.PorcupineTrigger;
             if (need <= 0 || run.PorcupineStored < need) return;

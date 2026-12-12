@@ -39,7 +39,10 @@ namespace DBModKit
             ["wh"] = new[] { "blck" },
             ["boi"] = new[] { "bqfr", "qqy" },
             ["ProgressCombatFact"] = new[] { "Amount", "ShieldDamage", "SkillId", "Active", "Critical", "Normal" },
-            ["RoleState"] = new[] { "Attack", "Dead" },
+            // 存活判定（fix/rest-alive）
+            ["RoleState"] = new[] { "Attack", "Dead", "None" },
+            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim", "nik" },
+
             ["RoleType"] = new[] { "King", "Summon" },
             ["cna"] = new[] { "wfx", "wgh" },
             ["cmy"] = new string[0],
@@ -137,7 +140,6 @@ namespace DBModKit
             ["bza"] = new[] { "bgmh" },
             ["byt"] = new[] { "svw" },
             ["PlayerDamageFeedbackKind"] = new string[0],
-            ["RoleModeBase"] = new[] { "addRange", "npu", "myAnim" },
             ["ActiveSkillData"] = new[]
             {
                 "tags", "indicator", "castingRange", "range", "cd", "canAuto", "icon",

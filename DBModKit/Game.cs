@@ -125,8 +125,10 @@ namespace DBModKit
         public long Hp => GameRaw.Hp(Native);
         public long MaxHp => GameRaw.MaxHp(Native);
         public float HpPercent => (float)Hp / Mathf.Max(1L, MaxHp);
-        /// <summary>存活且在场。对象被销毁后返回 false。</summary>
-        public bool IsAlive => Native != null && GameRaw.IsAlive(Native);
+        /// <summary>存活且在场，包括休息阶段。对象被销毁后返回 false。</summary>
+        public bool IsAlive => GameRaw.IsAlive(Native);
+        /// <summary>通过原生战斗目标的状态检查，包含阶段和训练假人规则。阵营、距离由调用方检查。</summary>
+        public bool CanBeCombatTarget => GameRaw.CanBeCombatTarget(Native);
         public Vector3 Position => GameRaw.Position(Native);
         /// <summary>体型半径：判断距离时游戏会把它加到范围上。</summary>
         public float HitRadius => GameRaw.HitRadius(Native);
@@ -530,7 +532,7 @@ namespace DBModKit
             foreach (var e in GameRaw.Enemies(Native))
             {
                 var role = Role.Wrap(e);
-                if (role != null && role.IsAlive) result.Add(role);
+                if (role != null && role.CanBeCombatTarget) result.Add(role);
             }
             return result;
         }

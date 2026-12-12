@@ -150,7 +150,7 @@ namespace Hextech
                 if (now < echoes[i].at) continue;
                 var cast = echoes[i].cast;
                 echoes.RemoveAt(i);
-                if (Engine.Active && player.IsAlive) player.FreeCast(cast);
+                if (Engine.Active && player.CanBeCombatTarget) player.FreeCast(cast);
             }
         }
     }
