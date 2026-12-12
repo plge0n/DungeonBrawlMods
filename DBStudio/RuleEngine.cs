@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DBStudio
 {
-    // 执行玩法包里的规则。只在玩法包生效（单人）时执行；停用时撤销规则加过的属性
+    // 执行玩法包里的规则。只在玩法包生效时执行；停用时撤销规则加过的属性
     internal static class RuleEngine
     {
         // 冷却、持续时间都用游戏时间：暂停时一起停
@@ -28,12 +28,53 @@ namespace DBStudio
         private static readonly List<StatBonus> bonuses = new List<StatBonus>();
         private static Player bonusOwner;
 
+        private static System.Action restore;
+
+        // 原生恢复同一角色的属性。这里只回放账本，每次重试都从保存时刻重新计时。
+        private static void SaveCheckpoint()
+        {
+            var player = Game.LocalPlayer;
+            float savedAt = Time.time;
+            var savedStates = new Dictionary<Rule, State>();
+            foreach (var pair in states)
+            {
+                var s = pair.Value;
+                savedStates.Add(pair.Key, new State { Count = s.Count, ReadyAt = s.ReadyAt, NextTick = s.NextTick });
+            }
+            // 加成记录加入后不再修改，只会到期移除。
+            var savedBonuses = player == bonusOwner ? bonuses.ToArray() : System.Array.Empty<StatBonus>();
+            restore = () =>
+            {
+                states.Clear();
+                bonuses.Clear();
+                bonusOwner = null;
+                if (player == null || player != Game.LocalPlayer) return;
+                float shift = Time.time - savedAt;
+                foreach (var pair in savedStates)
+                {
+                    var s = pair.Value;
+                    states.Add(pair.Key, new State
+                    {
+                        Count = s.Count, ReadyAt = s.ReadyAt + shift,
+                        NextTick = s.NextTick == 0f ? 0f : s.NextTick + shift,
+                    });
+                }
+                bonusOwner = player;
+                foreach (var b in savedBonuses)
+                    bonuses.Add(new StatBonus { Str = b.Str, Agi = b.Agi, Sta = b.Sta, Attack = b.Attack,
+                        Until = b.Until + shift, Rule = b.Rule });
+                if (!Packs.IsActive) RemoveBonuses();
+            };
+        }
+
         public static void Attach(ModContext mod)
         {
             mod.OnGameEvent(OnEvent);
             mod.OnUpdate(Tick);
             mod.OnBattleStarted(Reset);
             mod.OnBattleEnded(Reset);
+            mod.OnCheckpointSaved(SaveCheckpoint);
+            mod.OnCheckpointRestored(() => restore?.Invoke());
             mod.AddCleanup(RemoveBonuses);
         }
 
@@ -42,6 +83,7 @@ namespace DBStudio
 
         private static void Reset()
         {
+            restore = null;
             states.Clear();
             bonuses.Clear();
             bonusOwner = null;
@@ -70,7 +112,7 @@ namespace DBStudio
                 Apply(p, bonuses[i], -1);
                 bonuses.RemoveAt(i);
             }
-            foreach (var rule in Packs.Current.Rules)
+            foreach (var rule in Packs.Runtime.Rules)
             {
                 if (!rule.Enabled || rule.Trigger != Trigger.Interval || AugmentEngine.IsLocked(rule)) continue;
                 var s = StateOf(rule);
@@ -88,7 +130,7 @@ namespace DBStudio
             if (!Packs.IsActive) return;
             var p = Game.LocalPlayer;
             if (p == null) return;
-            foreach (var rule in Packs.Current.Rules.ToArray())
+            foreach (var rule in Packs.Runtime.Rules.ToArray())
                 if (rule.Enabled && Matches(rule.Trigger, e) && !AugmentEngine.IsLocked(rule))
                     TryFire(rule, p, e);
         }

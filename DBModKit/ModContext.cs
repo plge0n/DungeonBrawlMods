@@ -110,7 +110,12 @@ namespace DBModKit
             {
                 // 联机握手按 GUID 找版本；onLoad 里注册的技能、变体都算这个 Mod 的
                 Multiplayer.AddMod(ctx.Metadata.GUID, ctx.Metadata.Name, ctx.Metadata.Version.ToString());
-                ctx.AddCleanup(() => Multiplayer.RemoveMod(ctx.Metadata.GUID));
+                ctx.AddCleanup(() =>
+                {
+                    // 热重载时，新实例可能已接管同一 GUID 的版本和玩法声明。
+                    if (All.TryGetValue(ctx.Metadata.GUID, out var current) && ReferenceEquals(current, ctx))
+                        Multiplayer.RemoveMod(ctx.Metadata.GUID);
+                });
                 onLoad(ctx);
                 ctx.Loaded = true;
                 logger.LogInfo($"{ctx.Metadata.Name} {ctx.Metadata.Version} 已加载");
@@ -150,6 +155,13 @@ namespace DBModKit
         {
             ModEvents.Update += handler;
             AddCleanup(() => ModEvents.Update -= handler);
+        }
+
+        /// <summary>原生技能开关从开切到关时通知，包括通过技能栏调用 SetAutoCast(false)。</summary>
+        public void OnAutoCastSwitchedOff(Action<SkillSlot> handler)
+        {
+            AutoCastHooks.SwitchedOff += handler;
+            AddCleanup(() => AutoCastHooks.SwitchedOff -= handler);
         }
 
         public void OnBattleStarted(Action handler)
@@ -474,6 +486,9 @@ namespace DBModKit
             SkillFormsCleanup();
             SkillForms.SetThunder(Metadata.Name, extra);
         }
+
+        /// <summary>保存本 Mod 参与修改的雷球上限原值。原生重试后先撤销注册再调用，未写入时返回 null。</summary>
+        public Action CaptureThunderUndo() => SkillForms.CaptureThunderUndo(Metadata.Name);
 
         /// <summary>设置沙漠死神噬魂一击的溅射（见 <see cref="SoulDevourer"/>），传 null 取消；卸载时自动取消。</summary>
         public void SetSoulSplash(SoulSplash splash)

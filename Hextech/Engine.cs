@@ -71,6 +71,8 @@ namespace Hextech
         private static ModContext mod;
         private static Run run = new Run();
         private static Run checkpoint;
+        private static System.Action checkpointThunderUndo, restoreAutoCast;
+        private static bool reverted, checkpointReverted, checkpointPassive;
         // 专属技能暂不支持（没有参数的被动等）时 profile 为 null，只抽通用卡
         private static SkillProfile profile;
         private static HeroSkill heroSkill;
@@ -106,6 +108,8 @@ namespace Hextech
             mod.OnBattleEnded(() =>
             {
                 Hud.RemoveAll();
+                checkpointThunderUndo = restoreAutoCast = null;
+                Batch3.Reset();
                 Triggers.Clear(revert: false);
                 appliedPassive = null;
                 profile = null;
@@ -119,9 +123,17 @@ namespace Hextech
             mod.OnSkillCast(OnAnyCast);
             mod.OnHit(Triggers.OnHit);
             mod.OnHit(Batch3.OnHit);
+            mod.OnAutoCastSwitchedOff(Batch3.SwitchedOff);
             mod.OnHit(Batch4.OnHit);
             mod.OnLethalDamage(d => Active && Batch4.OnLethal(d));
-            mod.OnCheckpointSaved(() => checkpoint = run.Clone());
+            mod.OnCheckpointSaved(() =>
+            {
+                checkpoint = run.Clone();
+                checkpointReverted = reverted;
+                checkpointPassive = appliedPassive != null;
+                checkpointThunderUndo = ThunderCheckpoint.Capture(mod);
+                restoreAutoCast = Batch3.CaptureAutoCast();
+            });
             mod.OnCheckpointRestored(Restore);
             mod.OnUpdate(Tick);
             Team.Attach(ctx);
@@ -143,9 +155,10 @@ namespace Hextech
             mod.RunLog.Info("时机", "海克斯回合", ("总波数", total), ("次数", run.Rounds),
                 ("遗物回合", string.Join(",", relics)), ("目标波次", string.Join(",", run.TargetWaves)));
             checkpoint = null;
+            checkpointThunderUndo = restoreAutoCast = null;
             profile = null;
             heroSkill = null;
-            started = disabled = blocked = false;
+            started = disabled = blocked = reverted = false;
             pauseReason = null;
             hostEnemy = null;
             hostEnemyAt = 0f;
@@ -279,13 +292,13 @@ namespace Hextech
                 if (Active && Game.LocalPlayer is Player self) Team.OnTeammateLevelUp(self);
                 return;
             }
-            if (e.Kind == GameEventKind.WaveStarted)
+            if (e.Kind == GameEventKind.WaveStarted || e.Kind == GameEventKind.DefenseWaveStarted)
             {
                 Batch4.OnWaveStarted();
                 waveStarted = inWave = true;
                 run.WaveForges = run.WaveFruits = 0;
             }
-            if (e.Kind != GameEventKind.WaveEnded) return;
+            if (e.Kind != GameEventKind.WaveEnded && e.Kind != GameEventKind.DefenseWaveEnded) return;
             inWave = false;
             forgeAt = Time.unscaledTime + IdleDelay;
             // 游戏随后拍重试快照：限时加成撤掉、攒着的生命上限先加上
@@ -297,6 +310,7 @@ namespace Hextech
                 if (Active) Team.OnWaveEnded(me);
                 Batch4.OnWaveEnded(me);
             }
+            if (e.Kind == GameEventKind.DefenseWaveEnded) return;
             // 休息阶段：限时加成提前结束（游戏随后拍重试快照，快照里不能带着加成）
             Triggers.Clear(revert: true);
             UpdateOfferPause();
@@ -373,7 +387,8 @@ namespace Hextech
                 return false;
             }
             // 开局沿用原来的时机。后续正常回合和额外选择都只在休息阶段弹。
-            if (inWave && (!Game.IsSolo || !run.Pending || run.Round != 0))
+            // 防守只有开局选择和嬗变的立即追加，没有普通休息。
+            if (inWave && !Game.IsDefense && (!Game.IsSolo || !run.Pending || run.Round != 0))
             {
                 openAt = now + IdleDelay;
                 return false;
@@ -385,6 +400,22 @@ namespace Hextech
         public static int QualityColor(Tier t) => t == Tier.Silver ? 2 : t == Tier.Gold ? 3 : 4;
 
         public static string TierName(Tier t) => t == Tier.Silver ? "银" : t == Tier.Gold ? "金" : "棱彩";
+
+        private static bool AvailableInMode(string id)
+        {
+            if (!Game.IsDefense) return true;
+            if (!GameEvents.DefenseWaveEventsAvailable &&
+                (id == "excited" || id == "slowcook" || id == "fruitify" || id == "tank" ||
+                 id == "vengeance" || id == "clothesline" || id == "stillhere" || id == "undying")) return false;
+            if (id == "oath" && Team.NeedsCarryChoice) return false;
+            // 连续波次没有商店休息，不能兑付锻造、额外选择或休息奖励。
+            switch (id)
+            {
+                case "stats": case "stats3": case "goldrush": case "egg": case "urf":
+                case "juicebox": case "patron": case "allin": return false;
+                default: return true;
+            }
+        }
 
         private static bool Picked(string augmentId) => run.Picks.Any(c => c.Augment?.Id == augmentId);
 
@@ -429,7 +460,7 @@ namespace Hextech
             }
             int general = 3 - cards.Count;
             // 队友卡只在房间里有队友时出现
-            var pool = Augments.All.Where(a => a.Pool == AugmentPool.General && a.Tier == tier && !Picked(a.Id)
+            var pool = Augments.All.Where(a => a.Pool == AugmentPool.General && AvailableInMode(a.Id) && a.Tier == tier && !Picked(a.Id)
                 && (a.Requires == null || a.Requires.Any(Picked)) && (!a.Team || Team.HasTeammates)
                 && (!a.NeedsAutoCast || profile?.Active == true && SkillInfo.Get(profile.SkillId)?.CanAutoCast == true)
                 && (!a.NeedsLethalGuard || Combat.LethalGuardAvailable)).ToList();
@@ -880,6 +911,8 @@ namespace Hextech
 
         private static void RevertAll()
         {
+            if (reverted) return;
+            reverted = true;
             var me = Game.LocalPlayer;
             if (me != null)
             {
@@ -912,21 +945,28 @@ namespace Hextech
         // 重试波次：游戏已经把英雄、技能实例还原到快照（被动数值、限时加成也跟着回去了），这里还原自己的记录再重新生效
         private static void Restore()
         {
-            if (disabled || !Plugin.Enabled.Value)
-            {
-                ClearState();
-                return;
-            }
             if (checkpoint == null) return;
             run = checkpoint.Clone();
+            reverted = checkpointReverted;
             // 原生重试直接回到休息阶段，没有 WaveEnded。先等原生遗物界面，再按原队列弹出。
             inWave = false;
             openAt = forgeAt = Time.unscaledTime + IdleDelay;
             Triggers.Clear(revert: false);
-            // 游戏把技能实例的字段写回快照（自动释放回到关），实例不换：自动施放要重新开；无休恢复的位置重新记
+            // 原生写回技能实例及自动释放标志。清理当前波的临时状态后，恢复保存时的归属。
             Batch3.Reset();
+            restoreAutoCast?.Invoke();
             Batch4.Reset();
             excitedOn = false;
+            // 原生已经写回强化后的上限。两条路径都先还原，开启时再由 Apply 按快照卡牌注册。
+            checkpointThunderUndo?.Invoke();
+            if (disabled || !Plugin.Enabled.Value || reverted)
+            {
+                disabled = true;
+                // 关开关前的快照会把已撤销的属性带回来，关开关后拍的则不能再扣。
+                if (checkpointPassive && profile != null) appliedPassive = profile.BaseValues;
+                RevertAll();
+                return;
+            }
             appliedPassive = null;
             mod.RunLog.Info("重试波次", "还原", ("已选", run.Picks.Count), ("待弹", run.Pending));
             Apply();

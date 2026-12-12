@@ -58,7 +58,7 @@ namespace DamageMeter
                 LobbySync.Clear(Key);
                 return;
             }
-            foreach (var p in Game.Players())
+            foreach (var p in Game.HumanPlayers())
                 if (p != me) others[p.NetId] = Clean(string.IsNullOrEmpty(p.Name) ? p.HeroName : p.Name);
 
             if (Plugin.ShareInLobby.Value) LobbySync.Publish(Key, Encode(me.NetId));

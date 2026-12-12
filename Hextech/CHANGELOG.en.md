@@ -1,5 +1,10 @@
 # Hextech changelog (English)
 
+## 0.50.0
+
+- Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally selection uses the human player roster. The native area shields from Defensive Maneuvers and Divine Intervention also cover nearby allied clones. On retry with Hextech disabled, the checkpoint tracks the original orb cap and which auto-cast settings Hextech enabled. Skills already set to auto-cast by the player stay on. Unloading avoids a second stat deduction. Mana refunds use the amount actually spent.
+- Quit the game and update the runtime and any installed copies of Hextech, DamageMeter, DBStudio and SmartSkill to 0.50.0. Rerun the Workshop runtime’s install.bat or extract the new plugins ZIP over your installation. Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
+
 ## 0.49.0
 
 - After a solo wave retry returns you to the shop, queued Hextech picks and attribute forging open during the same break once the game's choice panel is free.

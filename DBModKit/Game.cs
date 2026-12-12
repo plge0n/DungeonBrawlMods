@@ -11,6 +11,8 @@ namespace DBModKit
         /// <summary>本地玩家；不在战斗中时为 null。</summary>
         public static Player LocalPlayer => ModKit.Compatible ? Player.Wrap(GameRaw.LocalPlayer()) : null;
 
+        public static bool IsDefense => ModKit.Compatible && GameRaw.Defense;
+
         public static bool InBattle => LocalPlayer != null;
 
         /// <summary>
@@ -77,6 +79,15 @@ namespace DBModKit
             return result;
         }
 
+        /// <summary>原生玩家名单，不含猴王分身和镜像 Boss。</summary>
+        public static List<Player> HumanPlayers()
+        {
+            var result = new List<Player>();
+            if (ModKit.Compatible)
+                foreach (var p in GameRaw.Humans()) result.Add(Player.Wrap(p));
+            return result;
+        }
+
         /// <summary>场上除了自己以外的玩家（不含国王对决的国王）。会遍历场景，不要每帧调用。</summary>
         public static List<Player> Teammates()
         {
@@ -134,6 +145,9 @@ namespace DBModKit
         public float HitRadius => GameRaw.HitRadius(Native);
         public bool IsBoss => GameRaw.IsBoss(Native);
         public bool IsElite => GameRaw.IsElite(Native);
+        /// <summary>猴王分身对应的本体。不是分身或本体已失效时为 null。</summary>
+        public Player CloneOwner => Player.Wrap(GameRaw.CloneOwner(Native));
+
         /// <summary>召唤物（玩家召唤出来的单位）。</summary>
         public bool IsSummon => GameRaw.IsSummon(Native);
 

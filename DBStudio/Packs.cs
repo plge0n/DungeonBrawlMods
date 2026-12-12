@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 
 namespace DBStudio
 {
-    // 玩法包：玩家做的改动（数值、规则，之后加强化）。存在 BepInEx/config/DBStudio/packs/，复制文件就能分享
+    // 玩法包：玩家做的改动（数值、规则、强化）。存在 BepInEx/config/DBStudio/packs/，复制文件就能分享
     internal sealed class Pack
     {
         public string Name = "我的玩法";
@@ -23,25 +23,79 @@ namespace DBStudio
     {
         private static JsonConfig<Pack> config;
         private static ModContext context;
-        private static float nextDeclare;
+        private static Pack frozen;
+        private static bool dirty, awaiting, valuesChanged;
+        private static uint declaredAt;
 
+        // 编辑器始终持有配置对象，联机局内的执行器只读开局副本（包括规则、强化和弹出设置）。
         public static Pack Current => config.Data;
-
-        // 玩法包正在生效（打开了、单人、游戏表已加载）；数值和规则共用这个开关
+        public static Pack Runtime => frozen ?? Current;
+        public static bool Deferred => frozen != null;
         public static bool IsActive => GameData.Active;
 
-        // 规则改了之后调用，一秒后保存
-        public static void MarkDirty() => config.MarkDirty();
+        public static void MarkDirty()
+        {
+            config.MarkDirty();
+            dirty = true;
+            if (!Deferred) ApplyEdits();
+        }
 
-        // 玩法包没生效的原因；生效时为 null
-        public static string InactiveReason
+        public static double Get(DataTable table, string key, string field)
+            => Current.Values.TryGetValue(table, out var rows) && rows.TryGetValue(key, out var row)
+                && row.TryGetValue(field, out var value) ? value : GameData.Original(table, key, field);
+
+        public static bool IsModified(DataTable table, string key, string field = null)
+            => Current.Values.TryGetValue(table, out var rows) && rows.TryGetValue(key, out var row)
+                && (field == null ? row.Count > 0 : row.ContainsKey(field));
+
+        // GameData.Set/Reset 会同步写表，所以编辑器只改配置，统一在 ApplyEdits 加载。
+        public static void Set(DataTable table, string key, string field, double value)
+        {
+            if (!GameData.Ready || double.IsNaN(value) || double.IsInfinity(value)) return;
+            value = System.Math.Max(0, GameData.Field(table, field).Whole ? System.Math.Round(value) : value);
+            if (System.Math.Abs(value - GameData.Original(table, key, field)) < 1e-6)
+            {
+                Reset(table, key, field);
+                return;
+            }
+            if (!Current.Values.TryGetValue(table, out var rows))
+                Current.Values[table] = rows = new Dictionary<string, Dictionary<string, double>>();
+            if (!rows.TryGetValue(key, out var row)) rows[key] = row = new Dictionary<string, double>();
+            row[field] = value;
+            ValuesChanged();
+        }
+
+        public static void Reset(DataTable table, string key, string field = null)
+        {
+            if (!Current.Values.TryGetValue(table, out var rows) || !rows.TryGetValue(key, out var row)) return;
+            if (field == null) row.Clear();
+            else row.Remove(field);
+            if (row.Count == 0) rows.Remove(key);
+            if (rows.Count == 0) Current.Values.Remove(table);
+            ValuesChanged();
+        }
+
+        public static void ResetAll()
+        {
+            Current.Values.Clear();
+            ValuesChanged();
+        }
+
+        private static void ValuesChanged()
+        {
+            valuesChanged = true;
+            MarkDirty();
+        }
+
+        public static string Status
         {
             get
             {
-                if (GameData.Active) return null;
+                if (Deferred) return (IsActive ? "本局生效中" : "本局停用") + "，改动下局生效";
                 if (!Current.Enabled) return "已关闭";
+                if (awaiting) return "等待联机握手";
                 if (!GameData.Ready) return "等游戏加载完";
-                return Multiplayer.Status + "，已停用（表已恢复原版）";
+                return IsActive ? "<color=#9fd08a>生效中</color>" : Multiplayer.Status + "，已停用";
             }
         }
 
@@ -51,63 +105,86 @@ namespace DBStudio
             context = mod;
             var owner = new object();
             GameData.Owner = owner;
-            GameData.Load(Current.Values);
-            GameData.Changed += Save;
-            // 卸载时表恢复原版；先退订，免得把清空后的结果存回文件。
-            // 热重载时新实例已经接管（Owner 变了），这时不能清空
+            valuesChanged = true;
+            ApplyEdits();
             mod.AddCleanup(() =>
             {
-                GameData.Changed -= Save;
                 if (GameData.Owner != owner) return;
                 GameData.Owner = null;
                 GameData.Active = false;
                 GameData.Load(null);
             });
+            mod.OnBattleStarted(Freeze);
+            mod.OnBattleEnded(() =>
+            {
+                frozen = null;
+                if (dirty) ApplyEdits();
+            });
             mod.OnUpdate(UpdateActive);
+        }
+
+        private static void Freeze()
+        {
+            if (!Deferred && Game.InBattle && !Game.IsSolo)
+                frozen = JsonConvert.DeserializeObject<Pack>(JsonConvert.SerializeObject(Current));
         }
 
         public static void SetEnabled(bool enabled)
         {
             if (Current.Enabled == enabled) return;
             Current.Enabled = enabled;
-            config.MarkDirty();
-            nextDeclare = 0f;
+            MarkDirty();
+        }
+
+        private static void ApplyEdits()
+        {
+            dirty = false;
+            awaiting = !Game.IsSolo;
+            if (awaiting || !Current.Enabled) GameData.Active = false;
+            if (valuesChanged)
+            {
+                GameData.Load(Current.Values);
+                valuesChanged = false;
+            }
+            Declare();
+            declaredAt = Multiplayer.HandshakeRevision;
             UpdateActive();
         }
 
-        // 每帧检查：联机握手不允许就停用，允许了再恢复
         private static void UpdateActive()
         {
-            Declare();
-            bool want = Current.Enabled && Multiplayer.GameplayAllowed && GameData.Ready;
+            Freeze();
+            if (Game.IsSolo || Multiplayer.HandshakeRevision != declaredAt) awaiting = false;
+            bool want = !awaiting && Runtime.Enabled && Multiplayer.GameplayAllowed && GameData.Ready;
             if (GameData.Active == want) return;
             GameData.Active = want;
-            if (GameData.Active) EventLog.Add("玩法包生效");
-            else if (Current.Enabled && GameData.Ready) EventLog.Add($"{Multiplayer.Status}，玩法包停用，数值已恢复原版");
+            if (want) EventLog.Add("玩法包生效");
+            else if (Runtime.Enabled && GameData.Ready) EventLog.Add($"{Multiplayer.Status}，玩法包停用，数值已恢复原版");
             else EventLog.Add("玩法包已关闭");
         }
 
-        // 打开的玩法包向联机握手声明，指纹是内容的哈希：队友要用一模一样的玩法包才算"装的一样"。每秒最多算一次
         private static void Declare()
         {
-            if (UnityEngine.Time.unscaledTime < nextDeclare) return;
-            nextDeclare = UnityEngine.Time.unscaledTime + 1f;
             if (!Current.Enabled)
             {
                 context.RetractGameplay();
                 return;
             }
-            string json = JsonConvert.SerializeObject(new { Current.Values, Current.Rules, Current.Augments, Current.Offer });
+            // 旧包可能存有空行或空表。只对有效改动排序，规则和强化保留玩家设置的顺序。
+            var values = new SortedDictionary<DataTable, SortedDictionary<string, SortedDictionary<string, double>>>();
+            foreach (var table in Current.Values)
+            {
+                var rows = new SortedDictionary<string, SortedDictionary<string, double>>(System.StringComparer.Ordinal);
+                foreach (var row in table.Value)
+                    if (row.Value != null && row.Value.Count > 0)
+                        rows[row.Key] = new SortedDictionary<string, double>(row.Value, System.StringComparer.Ordinal);
+                if (rows.Count > 0) values[table.Key] = rows;
+            }
+            string json = JsonConvert.SerializeObject(new { Values = values, Current.Rules, Current.Augments, Current.Offer });
             uint hash = 2166136261;
             foreach (char c in json)
                 hash = (hash ^ c) * 16777619;
             context.DeclareGameplay(hash.ToString("x8"));
-        }
-
-        private static void Save()
-        {
-            Current.Values = GameData.Snapshot();
-            config.MarkDirty();
         }
     }
 }

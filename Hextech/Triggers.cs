@@ -108,10 +108,7 @@ namespace Hextech
                     player.GiveInvulnerable(Mathf.Min(Blocks.MaxInvulnerable, Blocks.InvulnerableSeconds * m));
                     break;
                 case "reflux":
-                    // 按调整后的蓝耗返还
-                    float cost = profile.Cost * SkillTuning.Get(cast.SkillId).Cost;
-                    int mana = Mathf.RoundToInt(cost * Mathf.Min(Blocks.MaxReflux, Blocks.RefluxRatio * m));
-                    if (mana > 0) player.AddMana(mana);
+                    Combat.RefundManaAfterCast(Mathf.Min(Blocks.MaxReflux, Blocks.RefluxRatio * m));
                     break;
                 case "drain":
                     player.Heal(player.MaxHp * Blocks.DrainRatio * m);

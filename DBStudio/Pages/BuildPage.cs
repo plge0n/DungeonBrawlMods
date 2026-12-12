@@ -146,16 +146,23 @@ namespace DBStudio.Pages
             {
                 Key = e.Id.ToString(), Name = e.Name, Icon = e.Icon, IconPath = e.IconPath,
             }), picked => Act(kind, (replace == null ? "添加 " : "替换 ") + picked.Name,
-                () => replace == null ? Loadout.Add(kind, int.Parse(picked.Key)) : Loadout.Replace(replace, int.Parse(picked.Key))));
+                () => replace == null ? Loadout.TryAdd(kind, int.Parse(picked.Key)) : Result(Loadout.Replace(replace, int.Parse(picked.Key)))));
         }
 
+        private static LoadoutResult Result(bool ok) => ok ? LoadoutResult.Success : LoadoutResult.Failed;
+
         private void Act(LoadoutKind kind, string operation, Func<bool> change)
+            => Act(kind, operation, () => Result(change()));
+
+        private void Act(LoadoutKind kind, string operation, Func<LoadoutResult> change)
         {
             string before = Describe(kind);
-            bool ok = Loadout.CanEdit && change();
+            var result = Loadout.CanEdit ? change() : LoadoutResult.Failed;
+            string status = result == LoadoutResult.Pending ? "等待服务器批准" :
+                result == LoadoutResult.Success ? "成功" : "失败";
             string after = Describe(kind);
-            EventLog.Add($"构筑：{operation}，[{before}] → [{after}]" + (ok ? "" : "，失败"));
-            if (!ok) ScreenNotice.Show(Loadout.LastError ?? "仅限单人战斗中的本地玩家");
+            EventLog.Add($"构筑：{operation}，[{before}] → [{after}]，{status}");
+            ScreenNotice.Show(result == LoadoutResult.Failed ? "失败：" + (Loadout.LastError ?? "仅限单人战斗中的本地玩家") : operation + "：" + status);
             dirty = true;
             Studio.RefreshSoon();
         }

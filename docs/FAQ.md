@@ -78,7 +78,19 @@ The game's author is publishing older game versions on Steam (right-click the ga
 
 These are implemented and compile, but haven't been fully verified in the game yet. They're the most likely to break — reports are welcome.
 
-Version 0.49 supports game version 7.22 and passed the build. Main-menu startup was checked on three earlier fix branches. The five fixes below still need in-match testing.
+**0.50 fixes still awaiting play-testing**
+
+- **DBModKit 0.50.0** SmartMove uses the full front and rear hoof arcs without changing sweep angles. Pickup follows the game’s ownership checks and skips vanished loot. New APIs cover Defense waves, human players, kill credit and refunds after mana payment.
+- **Hextech 0.50.0** Extra casts such as Magic Missile now use the Defense casting path. Combat effects and per-wave limits follow Defense waves. Picks exclude rewards requiring a shop break. Ally selection uses the human player roster. The native area shields from Defensive Maneuvers and Divine Intervention also cover nearby allied clones. On retry with Hextech disabled, the checkpoint tracks the original orb cap and which auto-cast settings Hextech enabled. Skills already set to auto-cast by the player stay on. Unloading avoids a second stat deduction. Mana refunds use the amount actually spent.
+- **DamageMeter 0.50.0** Defense wave changes reset wave totals and keep run totals. Personal kills exclude teammates’ kills. The roster excludes clones and mirror bosses. Monkey King clone damage counts toward its owner when the owner can be identified.
+- **DBStudio 0.50.0** Retries restore rule cooldowns, attribute records and augment picks. In multiplayer, unless DBStudio is hot-reloaded, the current run keeps its approved pack. Changes to values, rules, augments and the pack switch, including resets to defaults, apply next run after a fresh room check. Empty tables no longer affect pack comparisons after a reset. Solo edits apply immediately, though existing skills still follow the game's own refresh timing. Adding a restricted Defense relic shows success, failure or pending server approval.
+- **SmartSkill 0.50.0** Bite uses only primary hits to calibrate lethal damage, so weaker splash hits no longer lower the estimate.
+
+Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
+
+Shared kills still trigger Hextech and Studio rules. Pending relics require server approval. A failed multiplayer check can disable the pack for the rest of the run.
+
+Version 0.50 supports game version 7.23. The build passed and all mods loaded at the main menu. The five fixes from 0.49 below still need in-match testing.
 
 | Feature | Untested part |
 |---|---|
@@ -87,6 +99,7 @@ Version 0.49 supports game version 7.22 and passed the build. Main-menu startup 
 | Hextech retries (0.49) | Queued augments and forging after a solo retry to the shop, repeated retries, and stats and rewards when retrying after disabling Hextech |
 | Living players during breaks (0.49) | DBStudio wave-end rules, teammate effects such as gold donations and Juice Box, downed and revived players, extra attacks in the shop, and training dummies |
 | Fatal-hit protection and compatibility (0.49) | Rounding at the lethal threshold, damage in special states and multiplayer, pick icons, regular and gold forging, Goblin Bite scaling, bombs, and Soul Devourer |
+| Game 7.23 / DBModKit 0.50.0 | Automatic confirmation for regular and gold forging, manual epic picks, auto-casting, relic and equipment changes, Steam lobby skin sync, card save protection, and ranked submissions still need play-testing. |
 | Game 7.22 / DBModKit 0.48.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.21 / DBModKit 0.47.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.20 / DBModKit 0.45.0 | Only main-menu startup and mod loading were checked in game. Defense mode, skill and relic changes, forging choices, Steam lobby skin sync, and card saves were not play-tested. Relic downgrades are disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
@@ -105,10 +118,12 @@ Version 0.49 supports game version 7.22 and passed the build. Main-menu startup 
 
 ## Known issues
 
+- **DBStudio hot reload for developers.** Using ScriptEngine to reload DBStudio during a multiplayer run may apply saved edits in that same run. Wait until the run ends before reloading. This has not been tested in multiplayer.
+
 - **Shotgun capacity cap.** Base capacity caps at 12 shells. Vanilla magazine card bonuses can raise the total further.
 - **Fatal-hit protection.** Rounding follows the game's rules. Damage is still an estimate, and special damage modifiers and multiplayer sync can affect the outcome.
 
-- **Hextech in Defense mode** (`BattleModeId.Defense`) only offers the opening pick because Defense skips the regular wave events.
+- **Hextech in Defense mode** schedules only the opening pick. Wave changes reset wave totals and limits without opening a shop break. Rewards requiring a break, including forging and gold transfers, are excluded.
 
 - Custom skills, relics and equipment don't appear in the player info panel or the results screen.
 - Players without ModKit don't see the multiplayer handshake notice.

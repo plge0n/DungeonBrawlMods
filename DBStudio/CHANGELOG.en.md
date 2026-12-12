@@ -1,5 +1,10 @@
 # DBStudio changelog (English)
 
+## 0.50.0
+
+- Retries restore rule cooldowns, attribute records and augment picks. In multiplayer, unless DBStudio is hot-reloaded, the current run keeps its approved pack. Changes to values, rules, augments and the pack switch, including resets to defaults, apply next run after a fresh room check. Empty tables no longer affect pack comparisons after a reset. Solo edits apply immediately, though existing skills still follow the game's own refresh timing. Adding a restricted Defense relic shows success, failure or pending server approval.
+- Quit the game and update the runtime and any installed copies of Hextech, DamageMeter, DBStudio and SmartSkill to 0.50.0. Rerun the Workshop runtime’s install.bat or extract the new plugins ZIP over your installation. Only offline and main-menu checks were performed. These fixes have not been tested in a match or in multiplayer.
+
 ## 0.40.0
 
 - Updated the Mod page's leaderboard guidance: whitelisted mods can upload scores with the game author's approval. Having DBStudio loaded blocks uploads; enable Ranked Mode in the main-menu Mod window and restart to disable it. Turn the mode off and restart to restore it.

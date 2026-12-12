@@ -73,6 +73,20 @@ namespace DBModKit
             Safe.Run("雷之一闪雷球上限", () => GameRaw.SetThunderOrbs(mode, ThunderExtra));
         }
 
+        internal static Action CaptureThunderUndo(string owner)
+        {
+            if (!thunder.ContainsKey(owner)) return null;
+            var undo = GameRaw.CaptureThunderUndo(appliedTo);
+            if (undo == null) return null;
+            return () =>
+            {
+                undo();
+                // 让剩余注册者从原值重新计算，不能命中上一次的缓存。
+                appliedExtra = -1;
+                ApplyThunder();
+            };
+        }
+
         internal static void Tick()
         {
             if (thunder.Count == 0 && appliedExtra == 0) return;

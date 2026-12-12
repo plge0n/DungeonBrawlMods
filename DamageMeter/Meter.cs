@@ -100,7 +100,7 @@ namespace DamageMeter
             var player = Game.LocalPlayer;
             if (player == null || hit.Damage <= 0 || hit.Source == null || hit.Target == player) return;
             string source;
-            if (hit.Source == player)
+            if (hit.Source == player || hit.Source.CloneOwner == player)
                 source = Classify(hit);
             else if (hit.Source.IsSummonOf(player))
                 source = Summons;
@@ -122,6 +122,7 @@ namespace DamageMeter
         {
             switch (e.Kind)
             {
+                case GameEventKind.DefenseWaveStarted:
                 case GameEventKind.WaveStarted:
                     waveEventSeen = true;
                     Wave.Clear();
@@ -129,6 +130,7 @@ namespace DamageMeter
                     Wave.Start();
                     Run.Start();
                     break;
+                case GameEventKind.DefenseWaveEnded:
                 case GameEventKind.WaveEnded:
                 case GameEventKind.GameOver:
                     waveEventSeen = true;
@@ -140,6 +142,7 @@ namespace DamageMeter
                     Run.Taken += e.Amount;
                     break;
                 case GameEventKind.EnemyKilled:
+                    if (!e.IsPersonalKill) break;
                     Wave.Kills++;
                     Run.Kills++;
                     break;

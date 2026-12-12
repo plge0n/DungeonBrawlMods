@@ -43,14 +43,14 @@ namespace DBStudio
         public static int QualityFromIndex(int index) => index >= 0 && index <= 4 ? index : -1;
 
         // 三选一卡片上的描述：自己写的优先，否则按效果和规则生成
-        public static string Description(Augment a)
+        public static string Description(Augment a, Pack pack = null)
         {
             if (!string.IsNullOrWhiteSpace(a.Description)) return a.Description;
             var parts = new List<string>();
             if (a.Effects.Count > 0) parts.Add("获得时：" + string.Join("，", a.Effects.Select(RuleText.ActionText)) + "。");
             foreach (var id in a.Rules)
             {
-                var rule = Packs.Current.Rules.FirstOrDefault(r => r.Id == id);
+                var rule = (pack ?? Packs.Current).Rules.FirstOrDefault(r => r.Id == id);
                 if (rule != null) parts.Add(RuleText.Sentence(rule) + "。");
             }
             return parts.Count == 0 ? "（没有效果）" : string.Join("\n", parts);
@@ -115,6 +115,27 @@ namespace DBStudio
         private static int wavesEnded;
         private static bool pending;
         private static float openAt;
+        private static System.Action restore;
+        private static int generation;
+        private static bool choosing;
+
+        private static void SaveCheckpoint()
+        {
+            var ids = picked.ToArray();
+            int waves = wavesEnded;
+            bool due = pending || choosing;
+            float delay = UnityEngine.Mathf.Max(0f, openAt - UnityEngine.Time.unscaledTime);
+            restore = () =>
+            {
+                generation++;
+                choosing = false;
+                picked.Clear();
+                picked.UnionWith(ids);
+                wavesEnded = waves;
+                pending = due;
+                openAt = UnityEngine.Time.unscaledTime + delay;
+            };
+        }
 
         public static IReadOnlyCollection<string> Picked => picked;
 
@@ -124,13 +145,15 @@ namespace DBStudio
             mod.OnUpdate(Tick);
             mod.OnBattleStarted(Reset);
             mod.OnBattleEnded(Reset);
+            mod.OnCheckpointSaved(SaveCheckpoint);
+            mod.OnCheckpointRestored(() => restore?.Invoke());
         }
 
         // 规则属于某个强化，并且这一局还没选到它
         public static bool IsLocked(Rule rule)
         {
             bool owned = false;
-            foreach (var a in Packs.Current.Augments)
+            foreach (var a in Packs.Runtime.Augments)
             {
                 if (!a.Rules.Contains(rule.Id)) continue;
                 if (picked.Contains(a.Id)) return false;
@@ -151,15 +174,18 @@ namespace DBStudio
         private static void Reset()
         {
             picked.Clear();
+            generation++;
+            restore = null;
+            choosing = false;
             wavesEnded = 0;
             pending = false;
         }
 
         private static void OnEvent(GameEvent e)
         {
-            if (e.Kind != GameEventKind.WaveEnded || !Packs.IsActive || !Packs.Current.Offer.Enabled) return;
+            if (e.Kind != GameEventKind.WaveEnded || !Packs.IsActive || !Packs.Runtime.Offer.Enabled) return;
             wavesEnded++;
-            if (wavesEnded % System.Math.Max(1, Packs.Current.Offer.EveryWaves) != 0) return;
+            if (wavesEnded % System.Math.Max(1, Packs.Runtime.Offer.EveryWaves) != 0) return;
             pending = true;
             openAt = UnityEngine.Time.unscaledTime + IdleDelay;
         }
@@ -186,8 +212,8 @@ namespace DBStudio
 
         private static void Offer()
         {
-            var settings = Packs.Current.Offer;
-            var pool = Packs.Current.Augments
+            var settings = Packs.Runtime.Offer;
+            var pool = Packs.Runtime.Augments
                 .Where(a => a.Enabled && (!settings.NoRepeat || !picked.Contains(a.Id)))
                 .OrderBy(_ => UnityEngine.Random.value)
                 .Take(UnityEngine.Mathf.Clamp(settings.Choices, 1, ChoicePanel.MaxOptions))
@@ -200,12 +226,20 @@ namespace DBStudio
             var options = pool.Select(a => new ChoiceOption
             {
                 Name = a.Name,
-                Description = AugmentText.Description(a),
+                Description = AugmentText.Description(a, Packs.Runtime),
                 IconPath = a.Icon,
                 Quality = AugmentText.QualityFromIndex(AugmentText.QualityIndex(a.Quality)),
             }).ToList();
-            if (!ChoicePanel.TryShow("选择强化", options, i => Pick(pool[UnityEngine.Mathf.Clamp(i, 0, pool.Count - 1)])))
+            int current = generation;
+            choosing = true;
+            if (!ChoicePanel.TryShow("选择强化", options, i =>
             {
+                if (current != generation) return;
+                choosing = false;
+                Pick(pool[UnityEngine.Mathf.Clamp(i, 0, pool.Count - 1)]);
+            }))
+            {
+                choosing = false;
                 // 刚好被占用了，下一帧再试
                 pending = true;
                 return;

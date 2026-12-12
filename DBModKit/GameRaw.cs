@@ -88,7 +88,7 @@ namespace DBModKit
         // ---- 玩家 bbe ----
         public static int Mana(Component p) => ((jn)p).bhuc;
         public static int MaxMana(Component p) => ((jn)p).bhud;
-        public static int Gold(Component p) => ((jn)p).keaf938edf87a4ca0bda5dd39516ee177;
+        public static int Gold(Component p) => ((jn)p).kf9a9ede4bfb94aa6829f218bc677e6b5;
 
         // 以下都是游戏自己加数值的方法：金币、力敏体等有影子副本校验（vy.kud），不能直接写字段
         // gb.fjp(量, 来源)：回血，内部走 CmdUpdateHp 同步
@@ -97,13 +97,15 @@ namespace DBModKit
         public static void AddMana(Component p, int amount) => ((jn)p).gzo(amount);
         // bbe.kfd63a19…(飘字位置, 数量, 吃金币加成, 吃关卡倍率, 允许负债, 来源)：返回实际到账数量
         public static int AddGold(Component p, int amount)
-            => ((jn)p).kde6da8b1a56d461eb29465cb3e5d918f(((jn)p).fix(), amount, c: false, d: false, e: false, GoldIncomeSource.Gameplay);
+            => ((jn)p).ka998f1631f534a2da00dcad8255338a1(((jn)p).fix(), amount, c: false, d: false, e: false, GoldIncomeSource.Gameplay);
 
         // jn.grj(力, 敏, 体, 攻击)：加到加成字段 bfpj/bfpk/bfpl/bfpi（不是被防篡改校验的基础值），负数撤销；
         // 体力变化会自动同步生命上限。游戏的卡牌、装备也用它
         public static void AddStats(Component p, int str, int agi, int sta, long attack) => ((jn)p).grj(str, agi, sta, attack);
 
         // 当前波次，从 0 开始（游戏显示 vy.bkjq + 1）
+        public static bool Defense => fy.bgtm == BattleModeId.Defense;
+
         public static int Wave() => vy.bkjq;
 
         // ---- 本地玩家的战斗回调（多播委托字段，只在拥有者客户端触发）----
@@ -131,7 +133,7 @@ namespace DBModKit
                 Player = p,
                 Defeated = (killer, dead, ctx) =>
                 {
-                    if (dead is bgr) GameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Role.Wrap(dead), isBoss: ctx.IsBoss, isElite: ctx.IsElite));
+                    if (dead is bgr) GameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Role.Wrap(dead), isBoss: ctx.IsBoss, isElite: ctx.IsElite, killer: ctx.ActualKillerNetId, shared: ctx.IsPveTeamCredit));
                 },
                 SkillCast = (caster, skill) => GameEvents.Raise(new GameEvent(GameEventKind.SkillCast, skill: SkillInfo.Get((int)skill))),
                 Critical = (hurt, damage, type) => GameEvents.Raise(new GameEvent(GameEventKind.Critical, Role.Wrap(hurt), amount: damage)),
@@ -145,7 +147,7 @@ namespace DBModKit
                 BagItem = item => GameEvents.Raise(new GameEvent(GameEventKind.ItemPicked, itemId: (int)item)),
                 // localActiveSkillCastEvent(玩家, 技能, 目标点, 朝向, 目标 netId, 技能书编号, 是否免费)：只在 fi.etm 末尾触发（真正放出技能时），
                 // 免费释放（dyf 的 h = true）也会触发
-                LocalCast = (_, skill, pos, rot, target, book, free) => Combat.RaiseSkillCast(new SkillCast((int)skill, pos, rot, target, book, free)),
+                LocalCast = (_, skill, pos, rot, target, book, free) => TuningHooks.Notify(p, new SkillCast((int)skill, pos, rot, target, book, free)),
             };
             p.enemyDefeatedEvent += b.Defeated;
             p.activeSkillCastEvent += b.SkillCast;
@@ -457,7 +459,7 @@ namespace DBModKit
                     var s = p.roleSkillList[i];
                     if (s == null || (s is zx) != (kind == LoadoutKind.Passive)) continue;
                     int id = kind == LoadoutKind.Active ? (int)s.brxq : int.TryParse(s.brxv, out var n) ? n : 0;
-                    result.Add(new LoadoutItem(Entry(id, IconPath("Skill/", s.brxr)), i, s.k74eab15ac5504b2a983137c8647eeea5, -1, false, s, p));
+                    result.Add(new LoadoutItem(Entry(id, IconPath("Skill/", s.brxr)), i, s.kedb5e1cc00064889a1bd9f3e56e9d662, -1, false, s, p));
                 }
             }
             else if (kind == LoadoutKind.Equipment)
@@ -467,8 +469,8 @@ namespace DBModKit
                     var e = p.playerAttribute.bpgp[i];
                     if (e == null) continue;
                     int.TryParse(e.bjog, out int id);
-                    result.Add(new LoadoutItem(Entry(id, IconPath("Equipment/", e.bjok)), i, e.kf566ee1864d54b6f94e12f92a64cd5f0, e.bjpo,
-                        e.kf566ee1864d54b6f94e12f92a64cd5f0 < e.bjpo, e, p));
+                    result.Add(new LoadoutItem(Entry(id, IconPath("Equipment/", e.bjok)), i, e.k81c1988875eb4ec7ac7ab8591bf4666d, e.bjpo,
+                        e.k81c1988875eb4ec7ac7ab8591bf4666d < e.bjpo, e, p));
                 }
             }
             else
@@ -491,6 +493,17 @@ namespace DBModKit
             if (item.Native is btt s) return p.roleSkillList.Contains(s);
             if (item.Native is rv e) return p.playerAttribute.bpgp.Contains(e);
             return item.Native is bax r && p.playerAttribute.bpgq.Contains(r);
+        }
+
+        private static readonly AccessTools.FieldRef<jn, uint> reservation = AccessTools.FieldRefAccess<jn, uint>("bhqw");
+
+        internal static LoadoutResult TryAdd(LoadoutKind kind, int id)
+        {
+            var player = vy.cbkr;
+            uint before = reservation(player);
+            bool added = LoadoutAdd(kind, id, null);
+            // 只有真正提交了预留请求，gpl 才递增序号。已有申请被拒时序号不变。
+            return BattleMath.Result(added, before, reservation(player));
         }
 
         public static bool LoadoutAdd(LoadoutKind kind, int id, LoadoutItem replace)
@@ -521,7 +534,7 @@ namespace DBModKit
             if (item.Native is btt s) return fi.euw(s) >= 0;
             if (item.Native is rv e)
             {
-                p.playerAttribute.kdf628c43e70a40fe85eaae555f9920bd(e, true);
+                p.playerAttribute.k1714ef0e199e424b82f4ec55c05e17e9(e, true);
                 return !p.playerAttribute.bpgp.Contains(e);
             }
             p.gxp((bax)item.Native);
@@ -535,17 +548,17 @@ namespace DBModKit
             if (item.Native is rv e)
             {
                 if (level > e.bjpo) return false;
-                int old = e.kf566ee1864d54b6f94e12f92a64cd5f0;
+                int old = e.k81c1988875eb4ec7ac7ab8591bf4666d;
                 // 绝对等级 setter 只改基础属性。用正式升降入口，同时更新 kj 和共享装备特效。
-                if (level > old) e.k96186d62fa0f4db1bd594ffd4d560d94(false, level - old);
+                if (level > old) e.kaead9edbaa6c4a43924d8e55071319da(false, level - old);
                 else if (level < old)
                 {
-                    e.k8fbdb5450d25459dbc4e24e6accfa9b7(level);
+                    e.kacf61f2cfe2a41dc8cad094a21ed6bf0(level);
                     foreach (var effect in e.jty()) effect.jwj(old - level);
-                    p.playerAttribute.k0c06cbab815e4d3492ea653c5b3eeb74(e, level - old);
+                    p.playerAttribute.k1a852063715743adafc940e56170360f(e, level - old);
                 }
                 cm.cawc?.eka<cdx>()?.tyi();
-                return e.kf566ee1864d54b6f94e12f92a64cd5f0 == level;
+                return e.k81c1988875eb4ec7ac7ab8591bf4666d == level;
             }
             if (!(item.Native is bax r)) return false;
             int max = r.mgs();
@@ -614,20 +627,16 @@ namespace DBModKit
             var drops = cm.cawr;
             xq drop = null;
             drops?.blqm.TryGetValue(item.Id, out drop);
-            var position = drop?.blqw ?? item.Position;
-            bool coreRelic = drop == null ? item.IsCoreRelic : IsCoreRelic(drop);
+            if (drop == null) return PickResult.Expired;
+            var position = drop.blqw;
+            bool coreRelic = IsCoreRelic(drop);
             float distance = Distance(player, position);
-            if (coreRelic)
-            {
-                // xp.lkz 和防守服的确认还用同步位置；主机上的模拟角色可能有两个位置。
-                if (distance > Loot.CoreRelicPickRange ||
-                    fi.esx(hz.gkl(player), position) > Loot.CoreRelicPickRange)
-                    return PickResult.TooFar;
-            }
+            if (coreRelic && distance > Loot.CoreRelicPickRange) return PickResult.TooFar;
+            // xp.lky → lkz 先检查区域和归属，再检查自己的核心遗物同步距离。
             if (drops?.blqq != true && !(distance < Loot.PickRange)) return PickResult.TooFar;
-            if (!(drop == null ? item.Pickable : xp.lky(drop))) return PickResult.NotYours;
+            if (!xp.lky(drop)) return PickResult.NotYours;
 
-            bool usesBagSlot = drop == null ? item.UsesBagSlot : !coreRelic && fi.ewj(drop.blqu);
+            bool usesBagSlot = !coreRelic && fi.ewj(drop.blqu);
             if (usesBagSlot && BagCount(player) >= Loot.BagSize) return PickResult.BagFull;
             player.CmdPickItem(item.Id);
             return PickResult.Requested;
@@ -752,6 +761,19 @@ namespace DBModKit
         // ---- 地面预警 cm.cawk.bcqp（ok）：bcqt 变换、bcqw 已过时间、bcqx 总时长、bcqy 0=圆/扇形 1/2=矩形 ----
         private static readonly AccessTools.FieldRef<xa, List<xb>> warnings = AccessTools.FieldRefAccess<xa, List<xb>>("bljw");
 
+        // xb 每次回池都会递增代次，不能让下一个使用同一对象的横扫继承半角标记。
+        private sealed class HoofMark { public uint Generation; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<xb, HoofMark> hooves =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<xb, HoofMark>();
+        private static readonly Func<xb, uint> generation =
+            AccessTools.MethodDelegate<Func<xb, uint>>(AccessTools.PropertyGetter(typeof(xb), "blkg"));
+
+        internal static void MarkHoof(xb warning)
+        {
+            if (warning != null && warning.blkf == 0)
+                hooves.GetOrCreateValue(warning).Generation = generation(warning);
+        }
+
         public static void ReadTelegraphs(List<Telegraph> output)
         {
             output.Clear();
@@ -768,6 +790,7 @@ namespace DBModKit
                     Vector3 dir = -t.up;
                     dir.y = 0f;
                     float angle = w.blkc != null ? w.blkc.GetFloat(wh.blck) : 360f;
+                    angle = BattleMath.SectorAngle(angle, hooves.TryGetValue(w, out var mark) && mark.Generation == generation(w));
                     output.Add(Telegraph.Sector(t.position, t.localScale.x / 2f, dir, angle, left));
                 }
                 else
@@ -781,6 +804,8 @@ namespace DBModKit
         // ---- 命中事件 boi.bqfr：攻击方客户端上每次造成伤害时触发 ----
         // 伤害类型、来源、技能实例取自外层的 gb.fja / gb.fjh（DamageContextHooks）：bgfu 在 iwk → iwl → boi.qqy 里触发，
         // fact 只有来源标成 ActiveSkill 时才带技能，很多技能结算伤害时没标
+        private static readonly AccessTools.FieldRef<bqt, gb> biteTarget = AccessTools.FieldRefAccess<bqt, gb>("bqyi");
+
         public static void SubscribeHits(System.Action<RawHit> handler)
         {
             boi.bqfr += hit =>
@@ -803,6 +828,7 @@ namespace DBModKit
                     : raw.Damage;
                 if (DamageContextHooks.TryGet(hit.target, hit.source, out var ctx))
                 {
+                    raw.PrimaryBite = ctx.Skill is bqt bite && biteTarget(bite) == hit.target;
                     raw.Type = MapEnum(ctx.Type, HitType.Unknown);
                     raw.Origin = MapEnum(ctx.Source, HitOrigin.Unknown);
                     if (ctx.Skill != null && ctx.Skill.bqwk != ActiveSkillEnum.None) raw.SourceSkillId = (int)ctx.Skill.bqwk;
@@ -1144,6 +1170,22 @@ namespace DBModKit
         public static int HeroIdOf(Component p) => (int)((jn)p).heroType;
         // jn.cbfp：Steam 昵称（服务器生成角色时写入的 SyncVar）
         public static string PlayerName(Component p) => ((jn)p).cbfp;
+        public static IEnumerable<Component> Humans()
+        {
+            var players = cm.cawq?.blrz;
+            if (players == null) yield break;
+            foreach (var p in players.Values)
+                if (p != null && p.roleType == RoleType.Player && !(p is blm) && !(p is bke))
+                    yield return p;
+        }
+
+        public static Component CloneOwner(Component source)
+        {
+            if (!(source is blm clone)) return null;
+            var owner = bfm.mnc(clone);
+            return owner is bke ? null : owner;
+        }
+
         public static jn[] AllPlayers() => UnityEngine.Object.FindObjectsOfType<jn>();
 
         // ---- Steam 大厅（cft = SteamMatchmaking，cgi = SteamUser）----
@@ -1326,7 +1368,7 @@ namespace DBModKit
         public static int ModPassiveInstance(object native) => ((ModPassive)native).Instance;
         public static Component PassiveOwner(object native) => ((btt)native).brxp;
         // 等级 bht.kb03f1…；数值 bhnp = value + levelup × 等级（msz → mtm 算好）
-        public static int PassiveLevel(object native) => ((btt)native).k74eab15ac5504b2a983137c8647eeea5;
+        public static int PassiveLevel(object native) => ((btt)native).kedb5e1cc00064889a1bd9f3e56e9d662;
 
         public static float PassiveValue(object native, int i)
         {
@@ -1758,13 +1800,13 @@ namespace DBModKit
                 if (info == null || table == null) return;
                 var effects = EquipmentEffects(info, table);
                 for (int i = 1; i < effects.Count; i++)
-                    item.kb927266add98463f9cab8ad8c79d5b4d((EquipSkillType)effects[i].type, effects[i].values, effects[i].up);
+                    item.keb6fad60a44f45e3a1ef7e9181256127((EquipSkillType)effects[i].type, effects[i].values, effects[i].up);
                 return;
             }
             if (!Multiplayer.GameplayAllowed) return;
             foreach (var e in CustomEquipEffects.AttachedTo(id))
                 // 一定要传数组（可以是空的）：esg 查不到时会退回主特效的数值
-                item.kb927266add98463f9cab8ad8c79d5b4d((EquipSkillType)e.Id, (e.Def.Values ?? new float[0]).ToArray(), (e.Def.LevelUp ?? new float[0]).ToArray());
+                item.keb6fad60a44f45e3a1ef7e9181256127((EquipSkillType)e.Id, (e.Def.Values ?? new float[0]).ToArray(), (e.Def.LevelUp ?? new float[0]).ToArray());
         }
 
         // yl.lqe(编号, 行) 的后缀：神器三选一的候选条件，联机握手不允许时去掉自定义装备
@@ -1811,7 +1853,7 @@ namespace DBModKit
             if (p == null || p.playerAttribute == null) return;
             string key = id.ToString();
             var list = p.playerAttribute.bpgp.Where(e => e != null && e.bjog == key).ToList();
-            foreach (var e in list) p.playerAttribute.kcefd84e16ca4427e8e6dc04ff97dba26(e);
+            foreach (var e in list) p.playerAttribute.k358f8093a6164454a661559814f270b3(e);
             if (list.Count > 0) cm.cawc?.eka<cdx>()?.tyi();
         }
 
@@ -2270,7 +2312,7 @@ namespace DBModKit
         // 免费放一个现成技能：gb.CmdCreateSkill(技能, 位置, 朝向角度, 目标, 技能书) → 服务器 → RpcCreateSkill，每个客户端都生成技能实例。
         // 不扣蓝、不进冷却、不播动作、不触发施法事件，身上也不需要有这个技能。原版用法：装备落雷 sc.cs（D_SpellThunder 落在敌人位置，目标 -1）、
         // 月光大剑 mh.cs（在自己位置朝敌人方向，角度 fi.esw(目标, 自己)）。伤害在施法者本机算、归施法者
-        public static void CastSkillFree(Component me, int skillId, Vector3 pos, float rotation) => ((gb)me).CmdCreateSkill((ActiveSkillEnum)skillId, pos, rotation, -1, 0);
+        public static void CastSkillFree(Component me, int skillId, Vector3 pos, float rotation) => ((gb)me).fap((ActiveSkillEnum)skillId, pos, rotation, -1, 0);
 
         // 从 from 看向 to 的朝向角度（游戏的 fi.esw）
         public static float Facing(Vector3 from, Vector3 to) => fi.esw(to, from);
@@ -2283,6 +2325,21 @@ namespace DBModKit
 
         // 本地玩家当前的雷电模式（变身中、不是雷电时为 null）
         public static object ThunderMode(Component p) => ((gb)p).cbau as PlayerThunderMode;
+
+        // 快照独立保留写入前的值。重试时注册可能已撤销，不能再从当前上限倒推。
+        public static Action CaptureThunderUndo(object target)
+        {
+            if (!(target is PlayerThunderMode mode) || mode == null) return null;
+            int index = thunderTouched.FindIndex(t => ReferenceEquals(t.mode.Target, mode));
+            if (index < 0) return null;
+            int original = thunderTouched[index].original;
+            return () =>
+            {
+                if (mode == null) return;
+                thunderTouched.RemoveAll(t => ReferenceEquals(t.mode.Target, mode));
+                maxOrbCount(mode) = original;
+            };
+        }
 
         public static void SetThunderOrbs(object target, int extra)
         {
@@ -2314,14 +2371,14 @@ namespace DBModKit
 
         // 攻击距离：gb.fbc(加量)，遗物"瞄准镜"用的同一个，会同步给服务器（fbk 是诱饵）
         public static void AddAttackRange(Component p, float amount) => ((gb)p).fch(amount);
-        public static float CooldownRemaining(object s) => ((btt)s).k0636921b0a4f458184fb3601e9d6bfc5;
-        public static int Cost(object s, Component p) => ((btt)s).k2674dccedecc4bbd85644f1691568004((jn)p);
+        public static float CooldownRemaining(object s) => ((btt)s).k93a2ca0fcca846f4a6a34f0ff3459f50;
+        public static int Cost(object s, Component p) => ((btt)s).k7729f9d947604b16b2995e553780397e((jn)p);
         // PayToWin 技能花的是金币不是蓝
         public static bool CostsGold(object s) => ((btt)s).ccbc;
         // 开关类技能（献祭等）当前开着
         public static bool IsToggledOn(object s) => ((btt)s).bryh;
-        public static int Charges(object s) => ((btt)s).k8a3f4d22be43420e8f3f10e2c104c8be;
-        public static int MaxCharges(object s) => ((btt)s).k83c9fca3c02c4d88a95acc1f7a4ae12b;
+        public static int Charges(object s) => ((btt)s).k8442dc3251b04ef4846922b603bc3a64;
+        public static int MaxCharges(object s) => ((btt)s).kce848ea8e8bf4eec9dae44dc720570b7;
         // btt.brxs 技能按钮、bhnd 所属玩家
         public static object ButtonSkill(object s) => ((btt)s).brxs?.bujk;
         public static Component SkillOwner(object s) => ((btt)s).brxp;
@@ -2393,17 +2450,17 @@ namespace DBModKit
         }
 
         // ---- bht 上从表里拷来的数值（gb.fhh / gb.fhf 获得技能时拷贝；yh.njw 是诱饵）。vy.kud 不校验这些，游戏自己（qq.jno）也直接写 ----
-        public static float CooldownTotal(object s) => ((btt)s).k63b7bfca10ee40168d57f49cd3008712;
-        public static void SetCooldownTotal(object s, float v) => ((btt)s).k63b7bfca10ee40168d57f49cd3008712 = v;
-        public static void SetCooldownRemaining(object s, float v) => ((btt)s).k0636921b0a4f458184fb3601e9d6bfc5 = v;
+        public static float CooldownTotal(object s) => ((btt)s).k5f5b8c018a404f0ca77474a24c17176d;
+        public static void SetCooldownTotal(object s, float v) => ((btt)s).k5f5b8c018a404f0ca77474a24c17176d = v;
+        public static void SetCooldownRemaining(object s, float v) => ((btt)s).k93a2ca0fcca846f4a6a34f0ff3459f50 = v;
         // 按键时判断蓝够不够用它；真正扣蓝时 fi.etn 重新查表（所以 TuningHooks 还要临时替换表）
-        public static int BaseCost(object s) => ((btt)s).kc0f806fbbb7940de9a2c9d3daeb9b13a;
-        public static void SetBaseCost(object s, int v) => ((btt)s).kc0f806fbbb7940de9a2c9d3daeb9b13a = v;
+        public static int BaseCost(object s) => ((btt)s).ke521107b326a4a83bfe265a87266b64c;
+        public static void SetBaseCost(object s, int v) => ((btt)s).ke521107b326a4a83bfe265a87266b64c = v;
         public static void SetMaxCharges(object s, int v)
         {
             var skill = (btt)s;
-            skill.k83c9fca3c02c4d88a95acc1f7a4ae12b = v;
-            if (skill.k8a3f4d22be43420e8f3f10e2c104c8be > v) skill.k8a3f4d22be43420e8f3f10e2c104c8be = v;
+            skill.kce848ea8e8bf4eec9dae44dc720570b7 = v;
+            if (skill.k8442dc3251b04ef4846922b603bc3a64 > v) skill.k8442dc3251b04ef4846922b603bc3a64 = v;
         }
 
         // 被动技能的数值：获得时 btt.rre 把表里的 value 解析进私有 bhnq，再由 mtm 算出 bhnp = bhnq + levelup × 等级；
@@ -2549,7 +2606,7 @@ namespace DBModKit
         public static void GiveGold(Component me, Vector3 pos, int pay, int drop)
         {
             var p = (jn)me;
-            if (pay > 0) p.kde6da8b1a56d461eb29465cb3e5d918f(p.fix(), -pay, c: false);
+            if (pay > 0) p.ka998f1631f534a2da00dcad8255338a1(p.fix(), -pay, c: false);
             if (drop > 0) p.CmdCreateItemByPosWithNum(ItemType.Gold, pos, drop, false);
         }
 
