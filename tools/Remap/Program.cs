@@ -31,7 +31,7 @@ namespace Remap
       --keep 保留模拟出的新版（打印目录），可以用它试 update。
 
 公共选项：
-  --game 游戏目录（默认环境变量 GameDir，或 D:\Steam\steamapps\common\地下城竞技场）
+  --game 游戏目录（默认环境变量 GameDir，或 D:\Games\Steam\steamapps\common\地下城竞技场）
   --assemblies 逗号分隔的程序集名（默认 " + string.Join(",", DefaultAssemblies) + ")";
 
         private static int Main(string[] args)
@@ -94,7 +94,7 @@ namespace Remap
             => Opt(o, key) ?? throw new OptionException($"缺少 --{key}");
 
         private static string GameDir(Dictionary<string, List<string>> o)
-            => Opt(o, "game") ?? Environment.GetEnvironmentVariable("GameDir") ?? @"D:\Steam\steamapps\common\地下城竞技场";
+            => Opt(o, "game") ?? Environment.GetEnvironmentVariable("GameDir") ?? @"D:\Games\Steam\steamapps\common\地下城竞技场";
 
         private static string Managed(string game) => Path.Combine(game, "DungeonBrawl_Data", "Managed");
 

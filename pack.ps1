@@ -5,7 +5,7 @@
 #   内容包：仓库 content/ 下的每个内容包，加上 -Content 指定的文件夹，原样做成工坊条目
 # 用法：pwsh ./pack.ps1 [-GameDir "X:\...\地下城竞技场"] [-Content "X:\我的内容包", ...]
 param(
-    [string]$GameDir = "D:\Steam\steamapps\common\地下城竞技场",
+    [string]$GameDir = "D:\Games\Steam\steamapps\common\地下城竞技场",
     [string[]]$Content = @()
 )
 $ErrorActionPreference = "Stop"

@@ -1,16 +1,17 @@
 # 在游戏目录安装/卸载开发工具（只给开发者用，不随 Mod 分发）
 #   UnityExplorer —— 游戏内按 F7：浏览场景对象、查看/修改字段、执行 C#
 #   ScriptEngine  —— 从 BepInEx/scripts 加载插件，文件变化时自动重载（或按 F6）
-# 用法：pwsh tools/devtools.ps1 [-Remove] [-GameDir "X:\...\地下城竞技场"]
+# 用法：pwsh tools/devtools.ps1 [-Remove] [-GameDir "E:\Data\DungeonBrawl\Test702"]
 param(
     [switch]$Remove,
-    [string]$GameDir = $(if ($env:GameDir) { $env:GameDir } else { "D:\Steam\steamapps\common\地下城竞技场" })
+    [string]$GameDir = "E:\Data\DungeonBrawl\Test702"
 )
 $ErrorActionPreference = "Stop"
 
 $UnityExplorer = @{ Repo = "yukieiji/UnityExplorer"; Tag = "v4.13.6"; Asset = "UnityExplorer.BepInEx5.Mono.zip" }
 $ScriptEngine = @{ Repo = "BepInEx/BepInEx.Debug"; Tag = "r11.2"; Asset = "ScriptEngine_r11.2.zip" }
 
+if ($GameDir -ne 'E:\Data\DungeonBrawl\Test702' -or (Test-Path -LiteralPath "$GameDir\BepInEx\DBMods.nodeploy")) { throw "只允许修改 Test702 测试副本" }
 $bepinex = Join-Path $GameDir "BepInEx"
 if (-not (Test-Path (Join-Path $bepinex "core\BepInEx.dll"))) { throw "$GameDir 里没有装 BepInEx 5" }
 if (Get-Process DungeonBrawl -ErrorAction SilentlyContinue) { throw "请先关闭游戏" }
