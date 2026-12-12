@@ -242,6 +242,14 @@ namespace DBModKit
             }
             if (card == null) missing.Add("ri");
             else CheckSignature(card, "jof", new[] { "PlayerShotgunMode" }, "Int32", missing);
+
+            var playerBase = AccessTools.DeclaredField(AccessTools.TypeByName("PlayerModeBase"), "playerBase");
+            if (playerBase == null || playerBase.IsStatic || playerBase.FieldType.FullName != "jn")
+                missing.Add("PlayerModeBase.playerBase (jn)");
+
+            var authority = AccessTools.DeclaredProperty(AccessTools.TypeByName("dbd"), "ccqj");
+            if (authority?.PropertyType != typeof(bool) || authority.GetGetMethod(true)?.IsStatic != false)
+                missing.Add("dbd.ccqj (Boolean)");
         }
 
         // 这一版适配的游戏版本，给玩家看（游戏作者会放出历史版本，玩家可以把游戏固定在这个版本）

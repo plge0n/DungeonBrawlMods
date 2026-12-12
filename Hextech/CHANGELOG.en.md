@@ -1,5 +1,12 @@
 # Hextech changelog (English)
 
+## Unreleased
+
+- Turning off Hextech mid-run now keeps it disabled through wave retries and later waves. Turning it back on takes effect from the next run.
+- Cannon and its prismatic upgrade can grant a base magazine capacity of up to 12 shells, plus vanilla magazine card bonuses. When critical damage crosses a threshold, raising capacity adds empty slots and lowering it trims ammo to the new limit.
+- For Hextech to activate at the start of a multiplayer run, players need the same DBModKit version and matching gameplay content by default. The host can allow mixed setups on DBStudio's Mod page.
+- In-run and multiplayer playtesting is pending.
+
 ## 0.46.0 (aligned with suite release 0.46)
 No runtime reinstall needed (DBModKit stays at 0.45.0); the Workshop update is enough. In multiplayer everyone needs Hextech 0.46.0.
 

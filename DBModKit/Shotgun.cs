@@ -72,8 +72,18 @@ namespace DBModKit
     {
         internal static bool CapacityPrefix(object __instance)
         {
-            if (!Shotgun.Available || !Shotgun.Active || !GameRaw.IsLocalShotgun(__instance)) return true;
-            return Safe.Skip("男枪弹药（容量）", () => GameRaw.ApplyShotgunCapacity(__instance, Shotgun.Max));
+            if (!Shotgun.Available || !Shotgun.Active) return true;
+            try
+            {
+                if (!GameRaw.IsLocalShotgun(__instance)) return true;
+                GameRaw.ApplyShotgunCapacity(__instance, Shotgun.Max);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Safe.Report("男枪弹药（容量）", ex);
+                return true;
+            }
         }
 
         internal static bool DashPrefix(object __instance)

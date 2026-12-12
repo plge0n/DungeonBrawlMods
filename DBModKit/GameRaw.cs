@@ -2458,7 +2458,8 @@ namespace DBModKit
         public static void ApplyShotgunCapacity(object mode, int baseCapacity)
         {
             var shotgun = (PlayerShotgunMode)mode;
-            shotgunAmmo(shotgun).qit(baseCapacity + ri.jof(shotgun));
+            // 只刷新容量。暴伤跨档新增的空槽由正常装填或冲锋补上。
+            shotgunAmmo(shotgun).qit(baseCapacity + ri.jof(shotgun), false);
         }
 
         public static void AmmoAdd(object ammo, int count)
