@@ -120,7 +120,7 @@ namespace DBModKit
             // 开关技能开着时，自动释放直接把它关掉，不经过 dxx
             if (AutoCast.Available)
                 TryPatch(harmony, typeof(AutoCastHooks), "开关技能自动关闭",
-                    AccessTools.Method(typeof(btt), "k466b9b05c494462b900f24559faddcb7", new Type[0]),
+                    AccessTools.Method(typeof(btt), "k6a18c5395bbe49aa8bc2920a0849423e", new Type[0]),
                     prefix: nameof(AutoCastHooks.TogglePrefix), postfix: nameof(AutoCastHooks.TogglePostfix));
 
             MoveControl.Available =

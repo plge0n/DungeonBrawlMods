@@ -1,5 +1,9 @@
 # DBModKit changelog (English)
 
+## 0.50.0
+
+**DBModKit 0.50.0 supports game version 7.23.** Quit the game and rerun `install.bat` from the Workshop runtime item after the update downloads, or extract the new plugins package over your installation. The build passed and all mods loaded at the main menu. Gameplay, multiplayer, and save writes still need testing.
+
 ## 0.49.0
 
 **DBModKit 0.49.0 supports game version 7.22.** Quit the game and rerun `install.bat` from the Workshop runtime item, or extract the new plugins package over the existing files.

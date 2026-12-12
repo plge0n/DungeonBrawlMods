@@ -6,10 +6,10 @@
 ```powershell
 dotnet build tools/Remap -c Release
 $remap = "tools/Remap/bin/Release/net8.0/Remap.dll"
-dotnet $remap update --old ../backup/7.22                 # 只检查，报告在 tools/Remap/out/report.md
-dotnet $remap update --old ../backup/7.22 --write         # 写回 DBModKit 源码
-dotnet $remap snapshot --version 7.22                                   # 适配完新版本后保存，作为下次的 --old
-dotnet $remap selftest --old ../backup/7.22 --mutate 0.03 # 自测
+dotnet $remap update --old ../backup/7.23                 # 只检查，报告在 tools/Remap/out/report.md
+dotnet $remap update --old ../backup/7.23 --write         # 写回 DBModKit 源码
+dotnet $remap snapshot --version 7.23                                   # 适配完新版本后保存，作为下次的 --old
+dotnet $remap selftest --old ../backup/7.23 --mutate 0.03 # 自测
 ```
 `dotnet $remap help` 查看全部选项。`--notes ../tools/NOTES.md` 会同时改笔记里反引号中的 `类型.成员`。
 
@@ -78,3 +78,5 @@ dotnet $remap selftest --old ../backup/7.22 --mutate 0.03 # 自测
 **7.20 → 7.21（2026-11-27）**：源码自动改名 1360 处，对应率 72.4%。`ix.gqq` 的遗物类型变为 `bab`，包装仍走原生防守模式流程。Steam 大厅成员数据读写采用相邻的 `cwq.zde/zdf`，`nhs` 是等价写入副本。`fh.eqx` 的重载提示来自另一个声明类型，实际选目标方法签名保持原样。
 
 **7.21 → 7.22（2026-12-11）**：源码自动改名 2455 处，对应率 72.6%。自动施法改用 `fi.etb(jn,float,bool)`，距离在调用者中按技能和技能书计算；伤害入口 `fi.esu` 新增两个可选参数。Steam 大厅读写选相邻的 `cys.zzx/zzy`，其余候选是等价副本。主、副存档在同步和异步路径上都先由 `dk.eej` 序列化卡牌数据，验证隔离时不能只看写盘方法。
+
+**7.22 → 7.23（2026-12-12）**：源码改名 46 处，对应率 73.2%。短名大多沿用，仍要检查长哈希名。未对应的 `jn.gxn`、`cys.zzx/zzy` 由 Mod 直接调用，可按签名、闭包或 P/Invoke 核实后保留。笔记里整数混淆字段改名时，还要从声明类型的静态构造器读出新常量。

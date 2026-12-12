@@ -78,7 +78,7 @@ The game's author is publishing older game versions on Steam (right-click the ga
 
 These are implemented and compile, but haven't been fully verified in the game yet. They're the most likely to break — reports are welcome.
 
-Version 0.49 supports game version 7.22 and passed the build. Main-menu startup was checked on three earlier fix branches. The five fixes below still need in-match testing.
+Version 0.50 supports game version 7.23. The build passed and all mods loaded at the main menu. The five fixes from 0.49 below still need in-match testing.
 
 | Feature | Untested part |
 |---|---|
@@ -87,6 +87,7 @@ Version 0.49 supports game version 7.22 and passed the build. Main-menu startup 
 | Hextech retries (0.49) | Queued augments and forging after a solo retry to the shop, repeated retries, and stats and rewards when retrying after disabling Hextech |
 | Living players during breaks (0.49) | DBStudio wave-end rules, teammate effects such as gold donations and Juice Box, downed and revived players, extra attacks in the shop, and training dummies |
 | Fatal-hit protection and compatibility (0.49) | Rounding at the lethal threshold, damage in special states and multiplayer, pick icons, regular and gold forging, Goblin Bite scaling, bombs, and Soul Devourer |
+| Game 7.23 / DBModKit 0.50.0 | Automatic confirmation for regular and gold forging, manual epic picks, auto-casting, relic and equipment changes, Steam lobby skin sync, card save protection, and ranked submissions still need play-testing. |
 | Game 7.22 / DBModKit 0.48.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.21 / DBModKit 0.47.0 | In-game checks covered main-menu startup and mod loading. Defense mode, relic and skill changes, forging, Steam lobby skin sync, card saves, and ranked submissions still need play-testing. Relic downgrades remain disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
 | Game 7.20 / DBModKit 0.45.0 | Only main-menu startup and mod loading were checked in game. Defense mode, skill and relic changes, forging choices, Steam lobby skin sync, and card saves were not play-tested. Relic downgrades are disabled in Defense mode to avoid losing an existing relic if the game defers the replacement. |
