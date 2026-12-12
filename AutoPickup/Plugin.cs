@@ -129,6 +129,7 @@ namespace AutoPickup
 
         private static bool Wanted(LootItem item)
         {
+            if (item.IsCoreRelic) return false;
             if (!kinds.TryGetValue(item.Kind, out var entry) || !entry.Value) return false;
             // 护符：只有开了"护符需按键拾取"才需要我们捡，否则游戏自己会捡（经验之书例外，按 C 也会捡）
             return item.Kind != LootKind.Talisman || Loot.KeyPickTalisman || item.ItemType == 1406;

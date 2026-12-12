@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Fixed AutoPickup and other mods treating a full bag as a reason to skip your core relic in Defense mode on game version 7.22. You can pick it up within 2.5 meters with a full bag.
+- Fixed the mod pickup API blocking core relic pickup with a full bag in Defense mode on game version 7.22. You can pick up your core relic within 2.5 meters with a full bag.
+- Mods can identify Defense mode core relic rewards and leave them for players to compare, browse, and claim manually.
 
 ## 0.48.0
 

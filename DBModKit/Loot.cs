@@ -37,8 +37,9 @@ namespace DBModKit
         public bool Pickable { get; }
         /// <summary>捡起后占背包格子（背包 6 格）。</summary>
         public bool UsesBagSlot { get; }
+        /// <summary>防守模式的核心遗物奖励，应由玩家手动选择。</summary>
+        public bool IsCoreRelic { get; }
         public string Name => ModKit.Compatible ? GameRaw.ItemName(ItemType) : ItemType.ToString();
-        internal bool IsCoreRelic { get; }
 
         internal LootItem(uint id, int itemType, Vector3 position, bool pickable, bool usesBagSlot, bool talisman, bool isCoreRelic)
         {

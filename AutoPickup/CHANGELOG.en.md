@@ -1,5 +1,9 @@
 # AutoPickup changelog (English)
 
+## Unreleased
+
+- AutoPickup skips core relic rewards in Defense mode so you can compare the options, switch pages, and claim your choice manually.
+
 ## 0.1.0
 - First release: automatically picks up drops within 5 m during combat (yours, shared ones, teammates' shared drops), same as pressing C
 - Per-category switches: gold, attribute books, skill books, relics, cards, potions and materials on by default; runes and other items off
