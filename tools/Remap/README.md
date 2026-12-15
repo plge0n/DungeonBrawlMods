@@ -6,10 +6,10 @@
 ```powershell
 dotnet build tools/Remap -c Release
 $remap = "tools/Remap/bin/Release/net8.0/Remap.dll"
-dotnet $remap update --old ../backup/7.23                 # 只检查，报告在 tools/Remap/out/report.md
-dotnet $remap update --old ../backup/7.23 --write         # 写回 DBModKit 源码
-dotnet $remap snapshot --version 7.23                                   # 适配完新版本后保存，作为下次的 --old
-dotnet $remap selftest --old ../backup/7.23 --mutate 0.03 # 自测
+dotnet $remap update --old ../backup/7.24                 # 只检查，报告在 tools/Remap/out/report.md
+dotnet $remap update --old ../backup/7.24 --write         # 写回 DBModKit 源码
+dotnet $remap snapshot --version 7.24                                   # 适配完新版本后保存，作为下次的 --old
+dotnet $remap selftest --old ../backup/7.24 --mutate 0.03 # 自测
 ```
 `dotnet $remap help` 查看全部选项。`--notes ../tools/NOTES.md` 会同时改笔记里反引号中的 `类型.成员`。
 
@@ -36,10 +36,10 @@ dotnet $remap selftest --old ../backup/7.23 --mutate 0.03 # 自测
 
 `Compat.cs` 中的 `NestedTypeName` 和 `ListTypeName` 把类型名拆成独立实参，供 Remap 扫描。预览和写回后仍需按 `mapping.tsv` 和新版声明核对以下位置，确认嵌套类型名、泛型实参和参数修饰符：
 
-- `yl.lsc` 和锻造枚举检查共用 `yl.ForgingTier`，一并核对枚举成员 `Normal`、`Gold`。
-- `cew.udz` 的第 4 个参数是 `cew.RefreshActionEvent`，第 7 个是 `List<dk.TeamBuildData>`。
-- `xa.bljw` 的字段类型是 `List<xb>`。
-- `gb.fjb` 的第 9 个参数是 `in boi.Origin`，同步核对 `Hooks.cs` 的 Harmony 查找与 `Compat.cs` 的完整签名。
+- `yl.lsd` 和锻造枚举检查共用 `yl.ForgingTier`，一并核对枚举成员 `Normal`、`Gold`。
+- `cew.ueb` 的第 4 个参数是 `cew.RefreshActionEvent`，第 7 个是 `List<dk.TeamBuildData>`。
+- `xa.bljy` 的字段类型是 `List<xb>`。
+- `gb.fjc` 的第 9 个参数是 `in boi.Origin`，同步核对 `Hooks.cs` 的 Harmony 查找与 `Compat.cs` 的完整签名。
 
 ## 自测
 `selftest` 把旧版随机重新混淆一遍（改名、打乱顺序、随机改动一部分方法的常量），用标准答案检查准确率，再检查 DBModKit 改写后能否编译。
@@ -80,3 +80,5 @@ dotnet $remap selftest --old ../backup/7.23 --mutate 0.03 # 自测
 **7.21 → 7.22（2026-12-11）**：源码自动改名 2455 处，对应率 72.6%。自动施法改用 `fi.etb(jn,float,bool)`，距离在调用者中按技能和技能书计算；伤害入口 `fi.esu` 新增两个可选参数。Steam 大厅读写选相邻的 `cys.zzx/zzy`，其余候选是等价副本。主、副存档在同步和异步路径上都先由 `dk.eej` 序列化卡牌数据，验证隔离时不能只看写盘方法。
 
 **7.22 → 7.23（2026-12-12）**：源码改名 46 处，对应率 73.2%。短名大多沿用，仍要检查长哈希名。未对应的 `jn.gxn`、`cys.zzx/zzy` 由 Mod 直接调用，可按签名、闭包或 P/Invoke 核实后保留。笔记里整数混淆字段改名时，还要从声明类型的静态构造器读出新常量。
+
+**7.23 → 7.24（2026-12-15）**：源码改名 1431 处，对应率 73.3%。按原始位置一次替换元组成员，再和补丁逐项比对。例如 `bij.oqx/oqy` 变成 `bij.oqy/oqz`，依次全局替换会把两项都改成 `oqz`，成员存在性检查仍会通过。另须区分 `jn.gxn(string)` 创建遗物和 `jn.gxo(bax,string)` 挂载遗物。
