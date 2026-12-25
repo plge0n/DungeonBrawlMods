@@ -13,16 +13,16 @@ namespace DBModKit
         public static bool Install(Harmony harmony)
         {
             if (!TryPatch(harmony, typeof(LeaderboardHooks), "排行榜上传拦截",
-                    AccessTools.Method(typeof(cna), "wfz", new[]
+                    AccessTools.Method(typeof(ctv), "zfl", new[]
                     {
-                        typeof(int), typeof(int), typeof(dk.TeamBuildData), typeof(Action<cmy>),
+                        typeof(int), typeof(int), typeof(dm.TeamBuildData), typeof(Action<ctt>),
                         typeof(Action<LeaderboardUploadStage>), typeof(string),
                     }),
                     prefix: nameof(LeaderboardHooks.UploadPrefix)))
                 return false;
             // 在别人的房间里：不把自己的构筑快照发给房主（房主没装 Mod 时会替我们上传）
             if (!TryPatch(harmony, typeof(LeaderboardHooks), "国王快照拦截",
-                    AccessTools.Method(typeof(jn), "hao", new[] { typeof(int), typeof(int) }),
+                    AccessTools.Method(typeof(od), "jjs", new[] { typeof(int), typeof(int) }),
                     prefix: nameof(LeaderboardHooks.KingSnapshotPrefix)))
                 return false;
 
@@ -30,223 +30,223 @@ namespace DBModKit
             var forgeMissing = Compat.FindForgingMissing();
             if (forgeMissing.Count == 0)
                 Forging.ChoiceAvailable =
-                    TryPatch(harmony, typeof(ForgingHooks), "锻造档次", AccessTools.Method(typeof(yl), "lsd", new[] { typeof(yl.ForgingTier) }),
+                    TryPatch(harmony, typeof(ForgingHooks), "锻造档次", AccessTools.Method(typeof(bfc), "oqe", new[] { typeof(bfc.ForgingTier) }),
                         prefix: nameof(ForgingHooks.TierPrefix), finalizer: nameof(ForgingHooks.TierFinalizer))
-                    && TryPatch(harmony, typeof(ForgingHooks), "锻造选择", AccessTools.Method(typeof(cew), "ueb", new[] {
-                        typeof(RoguelikeUIData[]), typeof(Action<RoguelikeUIData>), typeof(string), typeof(cew.RefreshActionEvent),
-                        typeof(Action), typeof(float), typeof(List<dk.TeamBuildData>), typeof(string) }),
+                    && TryPatch(harmony, typeof(ForgingHooks), "锻造选择", AccessTools.Method(typeof(clo), "xcw", new[] {
+                        typeof(RoguelikeUIData[]), typeof(Action<RoguelikeUIData>), typeof(string), typeof(clo.RefreshActionEvent),
+                        typeof(Action), typeof(float), typeof(List<dm.TeamBuildData>), typeof(string) }),
                         prefix: nameof(ForgingHooks.OpenPrefix), postfix: nameof(ForgingHooks.OpenPostfix));
             else Log.Warning("锻造自动选择停用：" + string.Join("，", forgeMissing));
             if (Forging.ChoiceAvailable) Log.Info("锻造自动选择：档次与选择补丁已安装（原生开窗后确认）");
 
             TryPatch(harmony, typeof(AutoCastHooks), "自动释放开关通知",
-                AccessTools.Method(typeof(btt), "rsc", Type.EmptyTypes),
+                AccessTools.Method(typeof(cak), "uql", Type.EmptyTypes),
                 postfix: nameof(AutoCastHooks.AfterSwitch));
 
             AutoCast.Available =
                 TryPatch(harmony, typeof(AutoCastHooks), "自动释放决策",
-                    AccessTools.Method(typeof(fi), "esz", new[] { typeof(ActiveSkillEnum), typeof(jn), typeof(int) }),
+                    AccessTools.Method(typeof(fk), "ezz", new[] { typeof(ActiveSkillEnum), typeof(od), typeof(int) }),
                     prefix: nameof(AutoCastHooks.DecidePrefix), postfix: nameof(AutoCastHooks.DecidePostfix))
                 && TryPatch(harmony, typeof(AutoCastHooks), "自动释放选目标",
-                    AccessTools.Method(typeof(fi), "etc", new[] { typeof(jn), typeof(float), typeof(bool) }),
+                    AccessTools.Method(typeof(fk), "fac", new[] { typeof(od), typeof(float), typeof(bool) }),
                     prefix: nameof(AutoCastHooks.TargetPrefix));
 
             GameEvents.DefenseWaveEventsAvailable = TryPatch(harmony, typeof(WaveHooks), "防守波次",
-                AccessTools.Method(typeof(gj), "fya", new[] { typeof(DefenseStateMessage) }),
+                AccessTools.Method(typeof(js), "Receive", new[] { typeof(DefenseStateMessage) }),
                 prefix: nameof(WaveHooks.BeforeDefense), postfix: nameof(WaveHooks.AfterDefense));
             TryPatch(harmony, typeof(MoveHooks), "蹄击预警",
-                AccessTools.Method(typeof(EnemyLamentingSteed), "nei", Type.EmptyTypes),
+                AccessTools.Method(typeof(EnemyLamentingSteed), "qcg", Type.EmptyTypes),
                 postfix: nameof(MoveHooks.HoofPostfix));
             GameEvents.WaveEventsAvailable = TryPatch(harmony, typeof(WaveHooks), "波次事件",
-                AccessTools.Method(typeof(MyServerNetworkManager), "ief", new[] { typeof(ClientNetMessage) }),
+                AccessTools.Method(typeof(MyServerNetworkManager), "gtm", new[] { typeof(ClientNetMessage) }),
                 postfix: nameof(WaveHooks.MessagePostfix));
 
             // 分开打：gad 失败时 ModKit 在进入战斗时补写倍率，gaf 失败时出场覆盖的数值不乘倍率
             GameData.Available = TryPatch(harmony, typeof(GameDataHooks), "怪物倍率（出场覆盖）",
-                AccessTools.Method(typeof(xf), "lcu", new[] { typeof(EnemyType), typeof(EnemySpawnKind), typeof(int) }),
+                AccessTools.Method(typeof(bdw), "oas", new[] { typeof(EnemyType), typeof(EnemySpawnKind), typeof(int) }),
                 postfix: nameof(GameDataHooks.EnemyAttributePostfix));
             TryPatch(harmony, typeof(GameDataHooks), "怪物倍率（表加载）",
-                AccessTools.Method(typeof(xf), "lcs", Type.EmptyTypes),
+                AccessTools.Method(typeof(bdw), "oaq", Type.EmptyTypes),
                 postfix: nameof(GameDataHooks.EnemyTablePostfix));
 
             TryPatch(harmony, typeof(GameDataHooks), "怪物倍率（受伤）",
-                AccessTools.Method(typeof(gb), "fjb", new[]
+                AccessTools.Method(typeof(hh), "fww", new[]
                 {
-                    typeof(gb), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?), typeof(ActiveSkillEnum),
-                    typeof(DamageSourceKind), typeof(bql), typeof(PlayerDamageFeedbackKind),
+                    typeof(hh), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?), typeof(ActiveSkillEnum),
+                    typeof(DamageSourceKind), typeof(bxd), typeof(PlayerDamageFeedbackKind),
                 }),
                 prefix: nameof(GameDataHooks.EnemyDamagePrefix));
 
-            // 三选一卡片 ceq.ucr 按品质给图标染色（原版的深色技能图标染了才有色调），Mod 注册的图标保留原色
+            // 三选一卡片 cli.xbm 按品质给图标染色（原版的深色技能图标染了才有色调），Mod 注册的图标保留原色
             TryPatch(harmony, typeof(ChoiceIconHooks), "三选一图标保留原色",
-                AccessTools.Method(typeof(ceq), "ucr", new[] { typeof(RoguelikeUIData), typeof(int), typeof(bool), typeof(int) }),
+                AccessTools.Method(typeof(cli), "xbm", new[] { typeof(RoguelikeUIData), typeof(int), typeof(bool), typeof(int) }),
                 postfix: nameof(ChoiceIconHooks.CardPostfix));
 
             // 男枪弹药：在原生容量刷新时合并卡牌和 Mod；装填、同步和 UI 都读取同一个容量。
             Shotgun.Available =
                 TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（容量）",
-                    AccessTools.Method(typeof(PlayerShotgunMode), "qbx", Type.EmptyTypes), prefix: nameof(ShotgunHooks.CapacityPrefix))
+                    AccessTools.Method(typeof(PlayerShotgunMode), "tal", Type.EmptyTypes), prefix: nameof(ShotgunHooks.CapacityPrefix))
                 && TryPatch(harmony, typeof(ShotgunHooks), "男枪弹药（冲锋）",
-                    AccessTools.Method(typeof(bnc), "qjd", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix));
+                    AccessTools.Method(typeof(btv), "ths", Type.EmptyTypes), prefix: nameof(ShotgunHooks.DashPrefix));
 
             // 沙漠死神噬魂一击的溅射：lkt 是强化普攻结算完、清除强化的方法（镜像 Boss 的子类在 GameRaw 里排除）
-            // 致命伤害拦截：gb.fjc 是所有伤害最后结算的地方（怪物打本机、jn.hpy 远端伤害都走到这里）
+            // 致命伤害拦截：hh.fwx 是所有伤害最后结算的地方（怪物打本机、od.jzm 远端伤害都走到这里）
             Combat.LethalGuardAvailable = TryPatch(harmony, typeof(LethalHooks), "致命伤害拦截",
-                AccessTools.Method(typeof(gb), "fjc", new[]
+                AccessTools.Method(typeof(hh), "fwx", new[]
                 {
-                    typeof(double), typeof(AttackType), typeof(gb), typeof(float), typeof(bool), typeof(bool), typeof(RoleHitFeedbackType),
-                    typeof(ActiveSkillEnum), typeof(boi.Origin).MakeByRefType(), typeof(PlayerDamageFeedbackKind),
+                    typeof(double), typeof(AttackType), typeof(hh), typeof(float), typeof(bool), typeof(bool), typeof(RoleHitFeedbackType),
+                    typeof(ActiveSkillEnum), typeof(bva.Origin).MakeByRefType(), typeof(PlayerDamageFeedbackKind),
                 }),
                 prefix: nameof(LethalHooks.SettlePrefix));
 
-            // 撕咬击杀加生命上限：服务器上的 jn.gqr（只在主机执行）
+            // 撕咬击杀加生命上限：服务器上的 od.izy（只在主机执行）
             SkillForms.BiteAvailable = TryPatch(harmony, typeof(SkillFormHooks), "撕咬成长",
-                AccessTools.Method(typeof(jn), "gqr", new[] { typeof(bgr) }),
+                AccessTools.Method(typeof(od), "izy", new[] { typeof(bni) }),
                 prefix: nameof(SkillFormHooks.BitePrefix), postfix: nameof(SkillFormHooks.BitePostfix));
-            // 炸弹的十字范围：btj.InitSkill 初始化时算 bivg（ffq、fuw 是诱饵副本）
+            // 炸弹的十字范围：cab.InitSkill 初始化时算 bivg（ffq、fuw 是诱饵副本）
             SkillForms.BombAvailable = TryPatch(harmony, typeof(SkillFormHooks), "炸弹范围",
-                AccessTools.Method(typeof(btj), "InitSkill", new[] { typeof(ActiveSkillEnum), typeof(gb), typeof(Vector3), typeof(ActiveSkillData), typeof(int), typeof(float), typeof(float) }),
+                AccessTools.Method(typeof(cab), "InitSkill", new[] { typeof(ActiveSkillEnum), typeof(hh), typeof(Vector3), typeof(ActiveSkillData), typeof(int), typeof(float), typeof(float) }),
                 postfix: nameof(SkillFormHooks.BombPostfix));
 
             SoulDevourer.Available = TryPatch(harmony, typeof(SoulDevourerHooks), "噬魂一击溅射",
-                AccessTools.Method(typeof(PlayerKoboldMode), "pya", Type.EmptyTypes),
+                AccessTools.Method(typeof(PlayerKoboldMode), "swl", Type.EmptyTypes),
                 prefix: nameof(SoulDevourerHooks.StrikeEndPrefix));
 
             HeroSkins.Available = TryPatch(harmony, typeof(HeroSkinHooks), "英雄皮肤（查找模型）",
-                AccessTools.Method(typeof(cli), "vss", new[] { typeof(int), typeof(string).MakeByRefType(), typeof(LocalWorkshopManifest).MakeByRefType() }),
+                AccessTools.Method(typeof(cse), "yse", new[] { typeof(int), typeof(string).MakeByRefType(), typeof(LocalWorkshopManifest).MakeByRefType() }),
                 prefix: nameof(HeroSkinHooks.ResolvePrefix));
             // 出生、变身期间记下是哪个角色：pwu 据此对其他玩家返回原版（模型和名字都按原版）
             HeroSkins.OnlyLocalPlayerAvailable =
                 TryPatch(harmony, typeof(HeroSkinHooks), "英雄皮肤（出生）",
-                    AccessTools.Method(typeof(jn), "hke", new[] { typeof(Vector3), typeof(uint), typeof(HeroType), typeof(string) }),
+                    AccessTools.Method(typeof(od), "jts", new[] { typeof(Vector3), typeof(uint), typeof(HeroType), typeof(string) }),
                     prefix: nameof(HeroSkinHooks.SpawnPrefix), finalizer: nameof(HeroSkinHooks.RestoreOwner))
                 & TryPatch(harmony, typeof(HeroSkinHooks), "英雄皮肤（变身技能）",
-                    AccessTools.Method(typeof(bsr), "rpj", new[] { typeof(string) }),
+                    AccessTools.Method(typeof(bzj), "unq", new[] { typeof(string) }),
                     prefix: nameof(HeroSkinHooks.SkillTransformPrefix), finalizer: nameof(HeroSkinHooks.RestoreOwner))
                 & TryPatch(harmony, typeof(HeroSkinHooks), "英雄皮肤（变身恢复）",
-                    AccessTools.Method(typeof(bmp), "qgz", new[] { typeof(jn) }),
+                    AccessTools.Method(typeof(bth), "tfp", new[] { typeof(od) }),
                     prefix: nameof(HeroSkinHooks.CheckpointTransformPrefix), finalizer: nameof(HeroSkinHooks.RestoreOwner));
 
             // 开关技能开着时，自动释放直接把它关掉，不经过 dxx
             if (AutoCast.Available)
                 TryPatch(harmony, typeof(AutoCastHooks), "开关技能自动关闭",
-                    AccessTools.Method(typeof(btt), "k11ddfc4220414aaeb86b19a6bf3828e6", new Type[0]),
+                    AccessTools.Method(typeof(cak), "k876fc4ea78724eb9b259f1401c2f960f", new Type[0]),
                     prefix: nameof(AutoCastHooks.TogglePrefix), postfix: nameof(AutoCastHooks.TogglePostfix));
 
             MoveControl.Available =
                 TryPatch(harmony, typeof(MoveHooks), "走位（待机/移动）",
-                    AccessTools.Method(typeof(jn), "gxi", new[] { typeof(bool) }),
+                    AccessTools.Method(typeof(od), "jgq", new[] { typeof(bool) }),
                     prefix: nameof(MoveHooks.Prefix), postfix: nameof(MoveHooks.Postfix))
                 && TryPatch(harmony, typeof(MoveHooks), "走位（攻击中）",
-                    AccessTools.Method(typeof(jn), "AttackUpdate", new Type[0]),
+                    AccessTools.Method(typeof(od), "AttackUpdate", new Type[0]),
                     prefix: nameof(MoveHooks.AttackPrefix), postfix: nameof(MoveHooks.Postfix));
 
             // 伤害上下文：没装上时命中事件照常，只是没有类型、来源和技能实例
             Combat.ContextAvailable =
                 TryPatch(harmony, typeof(DamageContextHooks), "伤害上下文（iwk）",
-                    AccessTools.Method(typeof(gb), "fjb", new[]
+                    AccessTools.Method(typeof(hh), "fww", new[]
                     {
-                        typeof(gb), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?),
-                        typeof(ActiveSkillEnum), typeof(DamageSourceKind), typeof(bql), typeof(PlayerDamageFeedbackKind),
+                        typeof(hh), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?),
+                        typeof(ActiveSkillEnum), typeof(DamageSourceKind), typeof(bxd), typeof(PlayerDamageFeedbackKind),
                     }),
                     prefix: nameof(DamageContextHooks.HitPrefix), finalizer: nameof(DamageContextHooks.Pop))
                 & TryPatch(harmony, typeof(DamageContextHooks), "伤害上下文（iwr）",
-                    AccessTools.Method(typeof(gb), "fji", new[] { typeof(AttackType), typeof(double), typeof(bool), typeof(gb), typeof(bool) }),
+                    AccessTools.Method(typeof(hh), "fxd", new[] { typeof(AttackType), typeof(double), typeof(bool), typeof(hh), typeof(bool) }),
                     prefix: nameof(DamageContextHooks.DotPrefix), finalizer: nameof(DamageContextHooks.Pop));
 
             // 原始伤害：没装上时 HitInfo.RawDamage 等于 Damage
             TryPatch(harmony, typeof(RawDamageHooks), "原始伤害（lvz）",
-                AccessTools.Method(typeof(boi), "qra", new[]
+                AccessTools.Method(typeof(bva), "tpq", new[]
                 {
-                    typeof(gb), typeof(gb), typeof(long), typeof(AttackType), typeof(long), typeof(boi.Origin).MakeByRefType(),
+                    typeof(hh), typeof(hh), typeof(long), typeof(AttackType), typeof(long), typeof(bva.Origin).MakeByRefType(),
                 }),
                 prefix: nameof(RawDamageHooks.Prefix), finalizer: nameof(RawDamageHooks.Pop));
 
             SkillTuning.Available =
                 TryPatch(harmony, typeof(TuningHooks), "技能调整（创建技能）",
-                    AccessTools.Method(typeof(fi), "eul", new[]
+                    AccessTools.Method(typeof(fk), "fbn", new[]
                     {
-                        typeof(uint), typeof(ActiveSkillEnum), typeof(Vector3), typeof(gb), typeof(int), typeof(float), typeof(int), typeof(int), typeof(bqm), typeof(Quaternion?),
+                        typeof(uint), typeof(ActiveSkillEnum), typeof(Vector3), typeof(hh), typeof(int), typeof(float), typeof(int), typeof(int), typeof(bxe), typeof(Quaternion?),
                     }),
                     prefix: nameof(TuningHooks.FactoryPrefix), finalizer: nameof(TuningHooks.Restore))
                 && TryPatch(harmony, typeof(TuningHooks), "技能调整（按键检查）",
-                    AccessTools.Method(typeof(fi), "etl", new[] { typeof(ActiveSkillEnum), typeof(jn), typeof(int), typeof(float?) }),
+                    AccessTools.Method(typeof(fk), "fam", new[] { typeof(ActiveSkillEnum), typeof(od), typeof(int), typeof(float?) }),
                     prefix: nameof(TuningHooks.CheckPrefix), finalizer: nameof(TuningHooks.Restore))
                 && TryPatch(harmony, typeof(TuningHooks), "技能调整（释放）",
-                    AccessTools.Method(typeof(fi), "etn", new[]
+                    AccessTools.Method(typeof(fk), "fap", new[]
                     {
-                        typeof(jn), typeof(ActiveSkillEnum), typeof(Vector3), typeof(ActiveSkillData), typeof(float), typeof(int), typeof(int), typeof(bool),
+                        typeof(od), typeof(ActiveSkillEnum), typeof(Vector3), typeof(ActiveSkillData), typeof(float), typeof(int), typeof(int), typeof(bool),
                     }),
                     prefix: nameof(TuningHooks.CastPrefix), finalizer: nameof(TuningHooks.EndCast))
                 && TryPatch(harmony, typeof(TuningHooks), "技能调整（伤害）",
-                    AccessTools.Method(typeof(gb), "fjb", new[]
+                    AccessTools.Method(typeof(hh), "fww", new[]
                     {
-                        typeof(gb), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?), typeof(ActiveSkillEnum),
-                        typeof(DamageSourceKind), typeof(bql), typeof(PlayerDamageFeedbackKind),
+                        typeof(hh), typeof(double), typeof(float), typeof(AttackType), typeof(bool), typeof(float?), typeof(ActiveSkillEnum),
+                        typeof(DamageSourceKind), typeof(bxd), typeof(PlayerDamageFeedbackKind),
                     }),
                     prefix: nameof(TuningHooks.DamagePrefix));
 
             // 两个都装上才通知：只有一半时还原会出错
             CheckpointHooks.Available =
                 TryPatch(harmony, typeof(CheckpointHooks), "重试波次（快照）",
-                    AccessTools.Method(typeof(bey), "mla", Type.EmptyTypes),
+                    AccessTools.Method(typeof(blp), "piv", Type.EmptyTypes),
                     postfix: nameof(CheckpointHooks.SavedPostfix))
                 && TryPatch(harmony, typeof(CheckpointHooks), "重试波次（还原）",
-                    AccessTools.Method(typeof(bey), "mlc", Type.EmptyTypes),
+                    AccessTools.Method(typeof(blp), "pix", Type.EmptyTypes),
                     postfix: nameof(CheckpointHooks.RestoredPostfix));
 
             // 先装构筑数据的过滤（保证自定义被动不会传给没装 Mod 的人），都装上了才接管被动的创建
             PassiveSkills.Available =
                 TryPatch(harmony, typeof(PassiveHooks), "自定义被动（构筑数据过滤）",
-                    AccessTools.Method(typeof(fi), "ewq", Type.EmptyTypes),
+                    AccessTools.Method(typeof(fk), "fds", Type.EmptyTypes),
                     postfix: nameof(PassiveHooks.KingSkillsPostfix))
                 && TryPatch(harmony, typeof(PassiveHooks), "自定义被动（镜像 Boss 过滤）",
-                    AccessTools.Method(typeof(bll), "pnq", Type.EmptyTypes),
+                    AccessTools.Method(typeof(bsd), "smc", Type.EmptyTypes),
                     postfix: nameof(PassiveHooks.MirrorSnapshotPostfix))
                 && TryPatch(harmony, typeof(PassiveHooks), "自定义被动（文本）",
-                    AccessTools.Method(typeof(co), "dyf", new[] { typeof(string), typeof(string), typeof(bool) }),
+                    AccessTools.Method(typeof(cq), "efc", new[] { typeof(string), typeof(string), typeof(bool) }),
                     prefix: nameof(PassiveHooks.TextPrefix))
                 && TryPatch(harmony, typeof(PassiveHooks), "自定义被动（创建）",
-                    AccessTools.Method(typeof(fi), "ewi", new[] { typeof(string) }),
+                    AccessTools.Method(typeof(fk), "fdk", new[] { typeof(string) }),
                     postfix: nameof(PassiveHooks.CreatePostfix));
-            // 主动技能和被动共用文本、构筑过滤；另外接管技能实例的创建（和上面的技能调整挂在同一个 fi.eul 上，互不影响）
+            // 主动技能和被动共用文本、构筑过滤；另外接管技能实例的创建（和上面的技能调整挂在同一个 fk.fbn 上，互不影响）
             ActiveSkills.Available = PassiveSkills.Available
                 && TryPatch(harmony, typeof(PassiveHooks), "自定义主动技能（创建）",
-                    AccessTools.Method(typeof(fi), "eul", new[]
+                    AccessTools.Method(typeof(fk), "fbn", new[]
                     {
-                        typeof(uint), typeof(ActiveSkillEnum), typeof(Vector3), typeof(gb), typeof(int), typeof(float), typeof(int), typeof(int), typeof(bqm), typeof(Quaternion?),
+                        typeof(uint), typeof(ActiveSkillEnum), typeof(Vector3), typeof(hh), typeof(int), typeof(float), typeof(int), typeof(int), typeof(bxe), typeof(Quaternion?),
                     }),
                     postfix: nameof(PassiveHooks.SkillCreatedPostfix));
             // 自定义遗物：和被动共用文本、镜像 Boss 过滤；先装构筑数据和候选池的过滤，都装上了才接管遗物的创建
             CustomRelics.Available = PassiveSkills.Available
                 && TryPatch(harmony, typeof(RelicHooks), "自定义遗物（构筑数据过滤）",
-                    AccessTools.Method(typeof(fi), "ewv", new[] { typeof(bool), typeof(bool) }),
+                    AccessTools.Method(typeof(fk), "fdx", new[] { typeof(bool), typeof(bool) }),
                     postfix: nameof(RelicHooks.KingDataPostfix))
                 && TryPatch(harmony, typeof(RelicHooks), "自定义遗物（候选池）",
-                    AccessTools.Method(typeof(fi), "evn", new[] { typeof(Dictionary<ItemType, RemainsData>), typeof(HashSet<ItemType>), typeof(HashSet<ItemType>) }),
+                    AccessTools.Method(typeof(fk), "fcp", new[] { typeof(Dictionary<ItemType, RemainsData>), typeof(HashSet<ItemType>), typeof(HashSet<ItemType>) }),
                     postfix: nameof(RelicHooks.PoolPostfix))
                 && TryPatch(harmony, typeof(RelicHooks), "自定义遗物（创建）",
-                    AccessTools.Method(typeof(jn), "gxn", new[] { typeof(string) }),
+                    AccessTools.Method(typeof(od), "jgu", new[] { typeof(string) }),
                     postfix: nameof(RelicHooks.CreatePostfix));
             // 自定义装备和特效：和被动共用文本；先装构筑数据和神器候选的过滤，都装上了才追加特效、接管特效的创建
             CustomEquipEffects.Available = PassiveSkills.Available
                 && TryPatch(harmony, typeof(EquipmentHooks), "自定义装备（构筑数据过滤）",
-                    AccessTools.Method(typeof(fi), "ewr", Type.EmptyTypes),
+                    AccessTools.Method(typeof(fk), "fdt", Type.EmptyTypes),
                     postfix: nameof(EquipmentHooks.KingEquipPostfix))
                 && TryPatch(harmony, typeof(EquipmentHooks), "自定义装备（神器候选）",
-                    AccessTools.Method(typeof(yl), "lqf", new[] { typeof(int), typeof(object) }),
+                    AccessTools.Method(typeof(bfc), "oog", new[] { typeof(int), typeof(object) }),
                     postfix: nameof(EquipmentHooks.ArtifactPostfix))
                 && TryPatch(harmony, typeof(EquipmentHooks), "自定义装备特效（追加）",
-                    AccessTools.Method(typeof(rv), "Init", new[] { typeof(RoleType) }),
+                    AccessTools.Method(typeof(yz), "Init", new[] { typeof(RoleType) }),
                     postfix: nameof(EquipmentHooks.InitPostfix))
                 && TryPatch(harmony, typeof(EquipmentHooks), "自定义装备特效（创建）",
-                    AccessTools.Method(typeof(blz), "puc", new[] { typeof(EquipSkillType), typeof(tw).MakeByRefType(), typeof(sg).MakeByRefType() }),
+                    AccessTools.Method(typeof(bsr), "ssl", new[] { typeof(EquipSkillType), typeof(baq).MakeByRefType(), typeof(zf).MakeByRefType() }),
                     postfix: nameof(EquipmentHooks.CreatePostfix));
             CustomEquipment.Available = CustomEquipEffects.Available;
 
-            // Mod 的特效：u.drk(路径) 是对象池第一次用到某个路径时加载模板的地方（u.drn 等取对象的方法都经过它）
+            // Mod 的特效：bb.dyf(路径) 是对象池第一次用到某个路径时加载模板的地方（bb.dyi 等取对象的方法都经过它）
             ModAssets.EffectsAvailable = TryPatch(harmony, typeof(AssetHooks), "Mod 特效",
-                AccessTools.Method(typeof(u), "drk", new[] { typeof(string) }),
+                AccessTools.Method(typeof(bb), "dyf", new[] { typeof(string) }),
                 postfix: nameof(AssetHooks.PrefabPostfix));
             // Mod 的图标：游戏到处用 Resources.Load<Sprite>("Bundles/UI/Icon/Skill/" + 名字)（技能栏、三选一、图鉴、构筑面板…），
             // 泛型 Load<T> 内部调用 Load(string, Type)。它是 Unity 的 extern 方法，HarmonyX 用原生跳转打补丁；装不上时技能栏单独补
@@ -254,12 +254,12 @@ namespace DBModKit
                 AccessTools.Method(typeof(Resources), nameof(Resources.Load), new[] { typeof(string), typeof(Type) }),
                 prefix: nameof(AssetHooks.ResourcesPrefix));
             TryPatch(harmony, typeof(AssetHooks), "Mod 图标（技能栏）",
-                AccessTools.Method(typeof(cdy), "uax"),
+                AccessTools.Method(typeof(ckq), "wzu"),
                 postfix: nameof(AssetHooks.SkillButtonPostfix));
 
             // 变体英雄：出生时临时换属性表和专属技能，结束后换回；名字在出生后改
             HeroVariants.Available = TryPatch(harmony, typeof(VariantHooks), "变体英雄（出生）",
-                AccessTools.Method(typeof(jn), "hke", new[] { typeof(Vector3), typeof(uint), typeof(HeroType), typeof(string) }),
+                AccessTools.Method(typeof(od), "jts", new[] { typeof(Vector3), typeof(uint), typeof(HeroType), typeof(string) }),
                 prefix: nameof(VariantHooks.SpawnPrefix), postfix: nameof(VariantHooks.SpawnPostfix), finalizer: nameof(VariantHooks.SpawnFinalizer));
 
             try
@@ -287,34 +287,34 @@ namespace DBModKit
             bool ok =
                 // 7.16 新增异步写盘参数；序列化仍在本方法内完成，保存隔离覆盖两条路径。
                 TryPatch(cards, typeof(CardCollectionHooks), "卡牌保存隔离",
-                    AccessTools.Method(typeof(dk), "eek", new[] { typeof(bool), typeof(bool) }),
+                    AccessTools.Method(typeof(dm), "elk", new[] { typeof(bool), typeof(bool) }),
                     prefix: nameof(CardCollectionHooks.SavePrefix), finalizer: nameof(CardCollectionHooks.SaveFinalizer))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌读盘",
-                    AccessTools.Method(typeof(dk), "eez", new[] { typeof(dk.GameSaveData) }),
+                    AccessTools.Method(typeof(dm), "elz", new[] { typeof(dm.GameSaveData) }),
                     prefix: nameof(CardCollectionHooks.ReadPrefix), finalizer: nameof(CardCollectionHooks.ReadFinalizer))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌旧档初始化",
-                    AccessTools.Method(typeof(dk), "efh", new[] { typeof(bool) }),
+                    AccessTools.Method(typeof(dm), "emh", new[] { typeof(bool) }),
                     prefix: nameof(CardCollectionHooks.ReadPrefix), finalizer: nameof(CardCollectionHooks.ReadFinalizer))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌重置存档隔离",
-                    AccessTools.Method(typeof(dk), "efg", Type.EmptyTypes),
+                    AccessTools.Method(typeof(dm), "emg", Type.EmptyTypes),
                     prefix: nameof(CardCollectionHooks.ReadPrefix), finalizer: nameof(CardCollectionHooks.ReadFinalizer))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌真实获得",
-                    AccessTools.Method(typeof(bij), "oqy", new[] { typeof(int) }), postfix: nameof(CardCollectionHooks.GainPostfix))
+                    AccessTools.Method(typeof(bpb), "rpf", new[] { typeof(int) }), postfix: nameof(CardCollectionHooks.GainPostfix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌真实收集进度",
-                    AccessTools.Method(typeof(bij), "org", new[] { typeof(int), typeof(int) }), postfix: nameof(CardCollectionHooks.ProgressPostfix))
+                    AccessTools.Method(typeof(bpb), "rpn", new[] { typeof(int), typeof(int) }), postfix: nameof(CardCollectionHooks.ProgressPostfix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌卸下返还",
-                    AccessTools.Method(typeof(bij), "oqz", new[] { typeof(int) }),
+                    AccessTools.Method(typeof(bpb), "rpg", new[] { typeof(int) }),
                     prefix: nameof(CardCollectionHooks.ReturnPrefix), finalizer: nameof(CardCollectionHooks.ReturnFinalizer))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌合成拦截",
-                    AccessTools.Method(typeof(ccp), "tre", Type.EmptyTypes), prefix: nameof(CardCollectionHooks.CraftPrefix))
+                    AccessTools.Method(typeof(cjh), "wps", Type.EmptyTypes), prefix: nameof(CardCollectionHooks.CraftPrefix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌合成库存拦截",
-                    AccessTools.Method(typeof(ccp), "trf", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
+                    AccessTools.Method(typeof(cjh), "wpt", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌分解拦截",
-                    AccessTools.Method(typeof(ccp), "tqy", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
+                    AccessTools.Method(typeof(cjh), "wpm", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌分解库存拦截",
-                    AccessTools.Method(typeof(ccp), "tqz", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
+                    AccessTools.Method(typeof(cjh), "wpn", new[] { typeof(int), typeof(int) }), prefix: nameof(CardCollectionHooks.CraftPrefix))
                 & TryPatch(cards, typeof(CardCollectionHooks), "卡牌扩容拦截",
-                    AccessTools.Method(typeof(ccp), "trl", Type.EmptyTypes), prefix: nameof(CardCollectionHooks.CraftPrefix));
+                    AccessTools.Method(typeof(cjh), "wpz", Type.EmptyTypes), prefix: nameof(CardCollectionHooks.CraftPrefix));
             if (!ok)
             {
                 cards.UnpatchSelf();
@@ -404,15 +404,15 @@ namespace DBModKit
     }
 
     // 作者允许显示和自动操作类白名单 Mod 打榜；上传现场检查，任何不确定情况拦截。
-    // 两道拦截：自己上传（cna.wfz），以及在别人房间里把构筑快照交给房主上传（jn.hao）。
-    // cna.wfz 是排行榜上传入口（由主机 MyServerNetworkManager 调用；bxl.nlq 是同签名的诱饵）。
+    // 两道拦截：自己上传（ctv.zfl），以及在别人房间里把构筑快照交给房主上传（od.jjs）。
+    // ctv.zfl 是排行榜上传入口（由主机 MyServerNetworkManager 调用；bxl.nlq 是同签名的诱饵）。
     // 不合格时按游戏自己的失败流程回调，结算界面会显示上传失败。
     internal static class LeaderboardHooks
     {
         private static readonly MethodInfo makeFailure =
-            AccessTools.Method(typeof(cna), "wgj", new[] { typeof(LeaderboardUploadFailure), typeof(string) });
+            AccessTools.Method(typeof(ctv), "zfv", new[] { typeof(LeaderboardUploadFailure), typeof(string) });
 
-        internal static bool UploadPrefix(Action<cmy> __3)
+        internal static bool UploadPrefix(Action<ctt> __3)
         {
             string message = "打榜：资格检查异常，本局不能上传；可以在 Mod 菜单打开打榜模式";
             try
@@ -435,12 +435,12 @@ namespace DBModKit
             }
             if (__3 != null)
                 Safe.Run("排行榜拦截回调", () =>
-                    __3((cmy)makeFailure.Invoke(null, new object[] { LeaderboardUploadFailure.InvalidData, message })));
+                    __3((ctt)makeFailure.Invoke(null, new object[] { LeaderboardUploadFailure.InvalidData, message })));
             return false;
         }
 
-        // jn.hao(局, 回合)：国王对决结算时把本地玩家的构筑快照（fi.ewv）用 CmdUploadLocalKingData 发给房主（ody/gif/hjf 是诱饵副本）。
-        // 房主（MyServerNetworkManager.ifm）把各人的快照汇总进队伍数据，再用 cna.wfz 一起上传排行榜，只要求有房主自己的快照
+        // od.jjs(局, 回合)：国王对决结算时把本地玩家的构筑快照（fk.fdx）用 CmdUploadLocalKingData 发给房主（ody/gif/hjf 是诱饵副本）。
+        // 房主（MyServerNetworkManager.gut）把各人的快照汇总进队伍数据，再用 ctv.zfl 一起上传排行榜，只要求有房主自己的快照
         // 别人的可以缺。非房主不合格时不发自己的快照，原版房主仍可上传不含自己的队伍成绩。
         // 房主也先检查资格，最终上传时再检查全队；不能因为自己是主机就跳过检查。
         internal static bool KingSnapshotPrefix()
@@ -462,15 +462,15 @@ namespace DBModKit
         }
     }
 
-    // fi.esz(ActiveSkillEnum, jn, int bookId)：游戏的自动释放入口，技能冷却好、蓝够时每帧调用
-    // fi.etc(jn, float, bool)：fi.esz 用计算后的施法距离选目标
+    // fk.ezz(ActiveSkillEnum, jn, int bookId)：游戏的自动释放入口，技能冷却好、蓝够时每帧调用
+    // fk.fac(jn, float, bool)：fk.ezz 用计算后的施法距离选目标
     internal static class AutoCastHooks
     {
         internal static event Action<SkillSlot> SwitchedOff;
 
-        internal static void AfterSwitch(btt __instance)
+        internal static void AfterSwitch(cak __instance)
         {
-            if (!__instance.brym)
+            if (!__instance.bxwz)
                 Safe.InvokeEach(SwitchedOff, nameof(SwitchedOff), SkillSlot.Wrap(__instance));
         }
 
@@ -482,7 +482,7 @@ namespace DBModKit
             public AutoCastVerdict Verdict;
         }
 
-        internal static bool DecidePrefix(ActiveSkillEnum __0, jn __1, ref bool __result, out State? __state)
+        internal static bool DecidePrefix(ActiveSkillEnum __0, od __1, ref bool __result, out State? __state)
         {
             __state = null;
             var handler = AutoCast.Handler;
@@ -523,7 +523,7 @@ namespace DBModKit
             if (__state is State s) AutoCast.RaiseResolved(new AutoCastResult(s.Slot, s.Verdict, __result));
         }
 
-        internal static bool TargetPrefix(jn __0, float __1, bool __2, ref gb __result)
+        internal static bool TargetPrefix(od __0, float __1, bool __2, ref hh __result)
         {
             if (!current.HasValue || __0 == null) return true;
             var player = Game.LocalPlayer;
@@ -538,18 +538,18 @@ namespace DBModKit
             if (verdict.TargetScore == null) return true;
 
             var target = __2 && __1 <= 0f ? null : player.PickEnemy(__1, verdict.TargetScore);
-            __result = (gb)target?.Native;
+            __result = (hh)target?.Native;
             return false;
         }
 
-        // bht.kcac92…()：cdy.uaz 每帧在冷却好时调用的自动释放入口。开关技能开着（bhnv）时它会直接关掉技能，
+        // bht.kcac92…()：ckq.wzw 每帧在冷却好时调用的自动释放入口。开关技能开着（bhnv）时它会直接关掉技能，
         // 这里先问处理器：Skip = 保持开着，其余 = 照原版关掉
-        internal static bool TogglePrefix(btt __instance, ref bool __result, out State? __state)
+        internal static bool TogglePrefix(cak __instance, ref bool __result, out State? __state)
         {
             __state = null;
             var handler = AutoCast.Handler;
-            var native = __instance.brxu?.bujm;
-            if (handler == null || native == null || !native.bryj || __instance.brxr == null || __instance.brxr != GameRaw.LocalPlayer())
+            var native = __instance.bxwh?.cajt;
+            if (handler == null || native == null || !native.bxww || __instance.bxwe == null || __instance.bxwe != GameRaw.LocalPlayer())
                 return true;
 
             var slot = SkillSlot.Wrap(native);
@@ -579,13 +579,13 @@ namespace DBModKit
     }
 
     // 自定义遗物（见 CustomRelics）：
-    // fi.ewv(_, _)：本地玩家的构筑数据（PlayerKingData），遗物数组直接从 playerAttribute.bfna 生成；同步给队友（CmdUploadSyncPlayerData）、
+    // fk.fdx(_, _)：本地玩家的构筑数据（PlayerKingData），遗物数组直接从 playerAttribute.bfna 生成；同步给队友（CmdUploadSyncPlayerData）、
     //   国王对决、信息面板、结算界面都用它（eiu / dpt / hlq / obw 是没有调用者的诱饵副本）
-    // fi.evn(遗物表, 排除, 已有)：三选一候选池按品级分组，ead（随机）和 eaa（固定品级）都经过它
-    // jn.guu(效果名)：遗物表 skill 列 → rn 子类的大 switch，未知名字返回 new rn()
+    // fk.fcp(遗物表, 排除, 已有)：三选一候选池按品级分组，ead（随机）和 eaa（固定品级）都经过它
+    // od.jec(效果名)：遗物表 skill 列 → rn 子类的大 switch，未知名字返回 new rn()
     internal static class RelicHooks
     {
-        internal static void KingDataPostfix(ref dk.PlayerKingData __result)
+        internal static void KingDataPostfix(ref dm.PlayerKingData __result)
         {
             try
             {
@@ -609,7 +609,7 @@ namespace DBModKit
             }
         }
 
-        internal static void CreatePostfix(string __0, ref bax __result)
+        internal static void CreatePostfix(string __0, ref bhn __result)
         {
             try
             {
@@ -624,13 +624,13 @@ namespace DBModKit
     }
 
     // 自定义装备和特效（见 CustomEquipment、CustomEquipEffects）：
-    // fi.ewr()：本地玩家的装备构筑数据（PlayerKingEquipData[]，没有装备时 null），fi.ewv 和 jn.hbf（穿脱时 CmdUploadSyncSkillEquipData）都用它
-    // yl.lqf(编号, 行)：神器三选一（pq.ghn）的候选条件，isArtifact 列或编号 101~999
-    // rv.Init(RoleType)：按装备表初始化装备实例（特效列表 bayo / bayp），商店、神器、发放（xt.heb）、说明预览（rv.jvi）都经过它
-    // blz.puc(特效, out lm, out ke)：特效类型 → lm / ke 子类的大 switch，未知类型两个都是 null（调用者 blz.pmd、镜像 Boss 的 bky.pmd）
+    // fk.fdt()：本地玩家的装备构筑数据（PlayerKingEquipData[]，没有装备时 null），fk.fdx 和 od.jkj（穿脱时 CmdUploadSyncSkillEquipData）都用它
+    // bfc.oog(编号, 行)：神器三选一（pq.ghn）的候选条件，isArtifact 列或编号 101~999
+    // yz.Init(RoleType)：按装备表初始化装备实例（特效列表 bayo / bayp），商店、神器、发放（xt.heb）、说明预览（yz.mtb）都经过它
+    // bsr.ssl(特效, out lm, out ke)：特效类型 → lm / ke 子类的大 switch，未知类型两个都是 null（调用者 bsr.sko、镜像 Boss 的 brq.sko）
     internal static class EquipmentHooks
     {
-        internal static void KingEquipPostfix(ref dk.PlayerKingEquipData[] __result)
+        internal static void KingEquipPostfix(ref dm.PlayerKingEquipData[] __result)
         {
             try
             {
@@ -654,7 +654,7 @@ namespace DBModKit
             }
         }
 
-        internal static void InitPostfix(rv __instance, RoleType __0)
+        internal static void InitPostfix(yz __instance, RoleType __0)
         {
             try
             {
@@ -666,7 +666,7 @@ namespace DBModKit
             }
         }
 
-        internal static void CreatePostfix(EquipSkillType __0, ref sg __2)
+        internal static void CreatePostfix(EquipSkillType __0, ref zf __2)
         {
             if (__2 != null) return;
             try
@@ -681,14 +681,14 @@ namespace DBModKit
     }
 
     // 自定义被动、主动技能（见 PassiveSkills、ActiveSkills）：
-    // fi.eul(实例编号, 技能, 位置, 施法者, _, 朝向, 目标, 技能书, 工厂, 朝向覆盖?)：每个客户端收到技能释放后创建技能实例（ey 里另有几个同签名、没有调用者的诱饵副本）
-    // fi.ewi(类名)：被动表 class 列 → qp 实例的大 switch，未知类名返回 null。学技能（gb.fhn / iuz）、镜像 Boss（bke.pin 兜底）都经过它
-    // co.dyf(键, 默认值, 找不到时返回键)：dfe / dff 的真正实现（mee 是同签名的诱饵）
-    // fi.ewq()：构筑里的技能列表（"p_" / "a_" + 编号），fi.ewv 用它生成同步给队友、上传国王对决的数据
-    // bll.pnq()：镜像 Boss 用的本地玩家快照（jwm 是没有调用者的副本）
+    // fk.fbn(实例编号, 技能, 位置, 施法者, _, 朝向, 目标, 技能书, 工厂, 朝向覆盖?)：每个客户端收到技能释放后创建技能实例（ey 里另有几个同签名、没有调用者的诱饵副本）
+    // fk.fdk(类名)：被动表 class 列 → qp 实例的大 switch，未知类名返回 null。学技能（hh.fhn / iuz）、镜像 Boss（bqw.sgx 兜底）都经过它
+    // cq.efc(键, 默认值, 找不到时返回键)：dfe / dff 的真正实现（mee 是同签名的诱饵）
+    // fk.fds()：构筑里的技能列表（"p_" / "a_" + 编号），fk.fdx 用它生成同步给队友、上传国王对决的数据
+    // bsd.smc()：镜像 Boss 用的本地玩家快照（jwm 是没有调用者的副本）
     internal static class PassiveHooks
     {
-        internal static void CreatePostfix(string __0, ref zx __result)
+        internal static void CreatePostfix(string __0, ref bgo __result)
         {
             if (__result != null) return;
             try
@@ -701,7 +701,7 @@ namespace DBModKit
             }
         }
 
-        internal static void SkillCreatedPostfix(uint __0, ActiveSkillEnum __1, Vector3 __2, gb __3, float __5, int __6)
+        internal static void SkillCreatedPostfix(uint __0, ActiveSkillEnum __1, Vector3 __2, hh __3, float __5, int __6)
         {
             try
             {
@@ -721,7 +721,7 @@ namespace DBModKit
             return false;
         }
 
-        internal static void KingSkillsPostfix(ref dk.PlayerKingSkillData[] __result)
+        internal static void KingSkillsPostfix(ref dm.PlayerKingSkillData[] __result)
         {
             try
             {
@@ -778,10 +778,10 @@ namespace DBModKit
         }
     }
 
-    // 变体英雄（见 HeroVariants）：jn.hke(位置, 编号, 英雄, Steam 名)，每个客户端对每个玩家都会调用，只处理本地玩家
+    // 变体英雄（见 HeroVariants）：od.jts(位置, 编号, 英雄, Steam 名)，每个客户端对每个玩家都会调用，只处理本地玩家
     internal static class VariantHooks
     {
-        internal static void SpawnPrefix(jn __instance, HeroType __2, out object __state)
+        internal static void SpawnPrefix(od __instance, HeroType __2, out object __state)
         {
             __state = null;
             if (!GameRaw.IsLocalSpawn(__instance)) return;
@@ -795,7 +795,7 @@ namespace DBModKit
             }
         }
 
-        internal static void SpawnPostfix(jn __instance)
+        internal static void SpawnPostfix(od __instance)
         {
             if (!GameRaw.IsLocalSpawn(__instance)) return;
             try
@@ -823,24 +823,24 @@ namespace DBModKit
         }
     }
 
-    // jn.gxi(bool)：待机/移动状态每帧的控制逻辑（含官方自动战斗）；jn.AttackUpdate()：攻击状态每帧，玩家有移动输入时会打断攻击。
-    // 两者都从 xo.blpy / xo.blpz 读移动输入。处理器要移动时，在调用期间把方向写进输入、结束后还原，
+    // od.jgq(bool)：待机/移动状态每帧的控制逻辑（含官方自动战斗）；od.AttackUpdate()：攻击状态每帧，玩家有移动输入时会打断攻击。
+    // 两者都从 bef.brny / bef.brnz 读移动输入。处理器要移动时，在调用期间把方向写进输入、结束后还原，
     // 游戏就会按"玩家按住方向键"处理：转向、移速、碰撞、打断攻击都走原版逻辑。
     internal static class MoveHooks
     {
-        internal static void HoofPostfix(xb ___bnao) => GameRaw.MarkHoof(___bnao);
+        internal static void HoofPostfix(bds ___bsyr) => GameRaw.MarkHoof(___bsyr);
 
         internal struct Saved
         {
             public float X, Z;
         }
 
-        internal static void Prefix(jn __instance, bool __0, out Saved? __state)
+        internal static void Prefix(od __instance, bool __0, out Saved? __state)
         {
             __state = __0 ? Inject(__instance, false) : null;
         }
 
-        internal static void AttackPrefix(jn __instance, out Saved? __state)
+        internal static void AttackPrefix(od __instance, out Saved? __state)
         {
             __state = Inject(__instance, true);
         }
@@ -849,18 +849,18 @@ namespace DBModKit
         {
             if (__state is Saved s)
             {
-                xo.blpy = s.X;
-                xo.blpz = s.Z;
+                bef.brny = s.X;
+                bef.brnz = s.Z;
             }
         }
 
-        private static Saved? Inject(jn player, bool inAttack)
+        private static Saved? Inject(od player, bool inAttack)
         {
             var handler = MoveControl.Handler;
             if (handler == null || player == null || player != GameRaw.LocalPlayer()) return null;
-            if (player.roleType == RoleType.King || vy.bkkn) return null;
+            if (player.roleType == RoleType.King || bcp.bqin) return null;
             // 玩家自己在操作
-            if (!Mathf.Approximately(xo.blpy, 0f) || !Mathf.Approximately(xo.blpz, 0f)) return null;
+            if (!Mathf.Approximately(bef.brny, 0f) || !Mathf.Approximately(bef.brnz, 0f)) return null;
 
             var p = Game.LocalPlayer;
             if (p == null) return null;
@@ -877,23 +877,23 @@ namespace DBModKit
             if (!cmd.Override) return null;
 
             MoveControl.Last = cmd;
-            var saved = new Saved { X = xo.blpy, Z = xo.blpz };
-            xo.blpy = cmd.Direction.x;
-            xo.blpz = cmd.Direction.z;
+            var saved = new Saved { X = bef.brny, Z = bef.brnz };
+            bef.brny = cmd.Direction.x;
+            bef.brnz = cmd.Direction.z;
             return saved;
         }
     }
 
     // 只改本地玩家技能的补丁（见 SkillTuning）：
-    // fi.eul(…, 技能, …, 施法者, …)：所有技能实例的工厂，范围、持续时间、damageExValue 等都在这里从表里读出来交给技能实例；
-    // fi.etl(技能, 玩家, 技能书)：按键后检查蓝量、选瞄准方式；fi.etn(玩家, 技能, …, 技能数据, …)：真正放出，扣蓝时 fi.eto 重新查表。
+    // fk.fbn(…, 技能, …, 施法者, …)：所有技能实例的工厂，范围、持续时间、damageExValue 等都在这里从表里读出来交给技能实例；
+    // fk.fam(技能, 玩家, 技能书)：按键后检查蓝量、选瞄准方式；fk.fap(玩家, 技能, …, 技能数据, …)：真正放出，扣蓝时 fk.faq 重新查表。
     // 施法者是本地玩家时，调用期间把 bcrw[技能] 换成调过的副本，结束后（finalizer，原方法抛异常也会执行）换回原版。
-    // gb.fjb(攻击者, 伤害, …, 技能 g, 来源, 技能实例 i, …)：在受害者身上调用的真正受伤方法，伤害只在攻击方客户端算
+    // hh.fww(攻击者, 伤害, …, 技能 g, 来源, 技能实例 i, …)：在受害者身上调用的真正受伤方法，伤害只在攻击方客户端算
     internal static class TuningHooks
     {
-        internal static void FactoryPrefix(ActiveSkillEnum __1, gb __3, out bool __state) => __state = GameRaw.BeginSwap(__3, (int)__1);
+        internal static void FactoryPrefix(ActiveSkillEnum __1, hh __3, out bool __state) => __state = GameRaw.BeginSwap(__3, (int)__1);
 
-        internal static void CheckPrefix(ActiveSkillEnum __0, jn __1, out bool __state) => __state = GameRaw.BeginSwap(__1, (int)__0);
+        internal static void CheckPrefix(ActiveSkillEnum __0, od __1, out bool __state) => __state = GameRaw.BeginSwap(__1, (int)__0);
 
         // 每层 etm 保存外层请求，免费追加或嵌套施放不能消费另一层的回流。
         internal struct CastFrame
@@ -905,7 +905,7 @@ namespace DBModKit
 
         [ThreadStatic] private static CastFrame cast;
 
-        internal static void CastPrefix(jn __0, ActiveSkillEnum __1, ref ActiveSkillData __3, out CastFrame __state)
+        internal static void CastPrefix(od __0, ActiveSkillEnum __1, ref ActiveSkillData __3, out CastFrame __state)
         {
             __state = cast;
             cast = default;
@@ -913,13 +913,13 @@ namespace DBModKit
             if (cast.Swapped) __3 = GameRaw.CurrentRow(__1);
         }
 
-        internal static void Notify(jn player, SkillCast skill)
+        internal static void Notify(od player, SkillCast skill)
         {
             cast.Notifying = !skill.IsFree;
             Combat.RaiseSkillCast(skill);
             cast.Notifying = false;
             // 原生在通知返回后才调用 gzo。排除通知期间其他效果造成的蓝量变化。
-            cast.Before = player.bhue;
+            cast.Before = player.bmwk;
         }
 
         internal static void Refund(float ratio)
@@ -927,14 +927,14 @@ namespace DBModKit
             if (cast.Notifying && ratio > 0) cast.Ratio += ratio;
         }
 
-        internal static void EndCast(jn __0, CastFrame __state, bool __result, Exception __exception)
+        internal static void EndCast(od __0, CastFrame __state, bool __result, Exception __exception)
         {
             var done = cast;
             cast = __state;
             Restore(done.Swapped);
             if (__exception != null || !__result || done.Ratio <= 0 || __0 != GameRaw.LocalPlayer()) return;
-            int refund = BattleMath.Refund(done.Before - __0.bhue, done.Ratio);
-            if (refund > 0) __0.gzp(refund);
+            int refund = BattleMath.Refund(done.Before - __0.bmwk, done.Ratio);
+            if (refund > 0) __0.jit(refund);
         }
 
         internal static void Restore(bool __state)
@@ -943,18 +943,18 @@ namespace DBModKit
         }
 
         // 技能实例 i 的 bgwi 是技能编号；有的技能只传了 g（例如撕咬、雷之一闪两者都有，闪烁、炸弹只有 i）
-        internal static void DamagePrefix(gb __0, ref double __1, ActiveSkillEnum __6, bql __8)
+        internal static void DamagePrefix(hh __0, ref double __1, ActiveSkillEnum __6, bxd __8)
         {
             if (__0 == null || __0 != GameRaw.LocalPlayer()) return;
-            var skill = __8 != null ? __8.bqwm : __6;
+            var skill = __8 != null ? __8.bwuz : __6;
             if (skill == ActiveSkillEnum.None) return;
             float m = SkillTuning.Get((int)skill).Damage;
             if (m != 1f) __1 *= m;
         }
     }
 
-    // 重试波次（wb）：bey.mla 在 OnStartRest 之后的下一次网络循环里拍快照（bey.cbnd 为真表示快照有效）；
-    // bey.mlc 是点"重试"后的还原入口，同步执行完还原，返回是否成功
+    // 重试波次（wb）：blp.piv 在 OnStartRest 之后的下一次网络循环里拍快照（blp.chtn 为真表示快照有效）；
+    // blp.pix 是点"重试"后的还原入口，同步执行完还原，返回是否成功
     internal static class CheckpointHooks
     {
         public static bool Available { get; internal set; }
@@ -976,14 +976,14 @@ namespace DBModKit
         }
     }
 
-    // xf.lcs()：每局开始把 enemy 表里还没有的怪物加进 bcru（已有的不覆盖），加完后补上倍率
-    // xf.lcu(EnemyType, EnemySpawnKind, int 出场次数)：刷怪时取属性。bcru 里的值已乘过倍率，
+    // bdw.oaq()：每局开始把 enemy 表里还没有的怪物加进 bcru（已有的不覆盖），加完后补上倍率
+    // bdw.oas(EnemyType, EnemySpawnKind, int 出场次数)：刷怪时取属性。bcru 里的值已乘过倍率，
     // 但命中 enemyOccurrence（bcrv）时会用表里的值直接覆盖生命、攻击、护盾，这几项要再乘一次（gii、qy 是同签名的诱饵）
     internal static class GameDataHooks
     {
         internal static void EnemyTablePostfix() => Safe.Run("怪物倍率（表加载）", GameData.OnEnemyTableLoaded);
 
-        internal static void EnemyAttributePostfix(xf __instance, EnemyType __0, EnemySpawnKind __1, int __2, ref RoleAttribute __result)
+        internal static void EnemyAttributePostfix(bdw __instance, EnemyType __0, EnemySpawnKind __1, int __2, ref RoleAttribute __result)
         {
             string key = __0.ToString();
             if (GameData.HasEnemyScale(key) && OccurrenceOverrides(__instance, __0, __1, __2))
@@ -999,25 +999,25 @@ namespace DBModKit
             __result.shiled *= EnemyBoosts.Shield;
         }
 
-        // gb.fjb 挂在受伤的一方：玩家被怪物（xo）打时按 EnemyBoosts.Attack 放大伤害。
+        // hh.fww 挂在受伤的一方：玩家被怪物（xo）打时按 EnemyBoosts.Attack 放大伤害。
         // 联机时每只怪的控制权在它的主人那边（bey.cs 200），怪的 AI 和命中都在主人本机算（xo 的命中要求 bqbw），
         // 打到别的玩家时再在 iwk 里改发 CmdAttackOtherPlayer。所以只在"攻击的怪归本机"时乘，每次伤害只乘一次。
         // 单人时所有怪都归自己，和以前一样
-        internal static void EnemyDamagePrefix(gb __instance, gb __0, ref double __1)
+        internal static void EnemyDamagePrefix(hh __instance, hh __0, ref double __1)
         {
-            if (!EnemyBoosts.Active || EnemyBoosts.Attack == 1f || !(__0 is bgr)) return;
-            if (!__0.ccql || __instance.roleType != RoleType.Player) return;
+            if (!EnemyBoosts.Active || EnemyBoosts.Attack == 1f || !(__0 is bni)) return;
+            if (!__0.cixb || __instance.roleType != RoleType.Player) return;
             __1 *= EnemyBoosts.Attack;
         }
 
         // 与 gaf 的判断一致：出场类型不是 None、出场次数 ≥ 0，且 bcrv 里有出场次数不超过它的条目
-        private static bool OccurrenceOverrides(xf table, EnemyType enemy, EnemySpawnKind kind, int occurrence)
+        private static bool OccurrenceOverrides(bdw table, EnemyType enemy, EnemySpawnKind kind, int occurrence)
         {
-            if (kind == EnemySpawnKind.None || occurrence < 0 || table?.bllf == null) return false;
-            // 键的格式同 xf.lcv：(int)怪物 + "_" + (int)出场类型
-            if (!table.bllf.TryGetValue((int)enemy + "_" + (int)kind, out var list) || list == null) return false;
+            if (kind == EnemySpawnKind.None || occurrence < 0 || table?.brjf == null) return false;
+            // 键的格式同 bdw.oat：(int)怪物 + "_" + (int)出场类型
+            if (!table.brjf.TryGetValue((int)enemy + "_" + (int)kind, out var list) || list == null) return false;
             foreach (var n in list)
-                if (n != null && n.bkug <= occurrence) return true;
+                if (n != null && n.bqsg <= occurrence) return true;
             return false;
         }
 
@@ -1026,7 +1026,7 @@ namespace DBModKit
 
     internal static class ChoiceIconHooks
     {
-        internal static void CardPostfix(ceq __instance, RoguelikeUIData __0)
+        internal static void CardPostfix(cli __instance, RoguelikeUIData __0)
         {
             if (ModAssets.IsOurs(__0.icon) && __instance.iconImg != null) __instance.iconImg.color = Color.white;
         }
@@ -1035,29 +1035,29 @@ namespace DBModKit
     internal static class SkillFormHooks
     {
         // kjv：哥布林之王击杀时 bpmz（累计成长，背后是 bfpe）+= 成长量，再 iww(成长量) 加生命上限。前缀记下之前的值，后缀按差额补上多出来的部分
-        internal static void BitePrefix(jn __instance, out long __state) => __state = __instance.cbfo;
+        internal static void BitePrefix(od __instance, out long __state) => __state = __instance.chlr;
 
-        internal static void BitePostfix(jn __instance, long __state)
+        internal static void BitePostfix(od __instance, long __state)
         {
             float m = SkillForms.BiteMultiplier;
-            if (m <= 1f || (object)__instance != vy.cbkt) return;
-            long gained = __instance.cbfo - __state;
+            if (m <= 1f || (object)__instance != bcp.chrc) return;
+            long gained = __instance.chlr - __state;
             if (gained <= 0) return;
             long extra = (long)Math.Min(long.MaxValue / 4, gained * (double)(m - 1f));
             if (extra <= 0) return;
-            __instance.cbfo = __instance.cbfo + Math.Min(extra, long.MaxValue - __instance.cbfo);
-            __instance.fjn(extra);
-            (__instance.cbaw as PlayerBiteMode)?.pls();
+            __instance.chlr = __instance.chlr + Math.Min(extra, long.MaxValue - __instance.chlr);
+            __instance.fxi(extra);
+            (__instance.chcj as PlayerBiteMode)?.skd();
         }
 
         // msj(技能, 施法者, 位置, 表, 敏捷, 时长, 范围倍率)：十字长度 biej，宽度是 biej / 6，爆炸特效按 biej / 40 缩放，都跟着变。
         // 每个客户端都会生成炸弹实例；伤害只在施法者本机算，所以只改本地玩家放的
-        internal static void BombPostfix(gb __1, ref float ___brvv, GameObject ___brvw)
+        internal static void BombPostfix(hh __1, ref float ___bxui, GameObject ___bxuj)
         {
             float m = SkillForms.BombMultiplier;
-            if (m <= 1f || (object)__1 != vy.cbkt) return;
-            ___brvv *= m;
-            if (___brvw != null) ___brvw.transform.localScale *= 1f + (m - 1f) * 0.5f;
+            if (m <= 1f || (object)__1 != bcp.chrc) return;
+            ___bxui *= m;
+            if (___bxuj != null) ___bxuj.transform.localScale *= 1f + (m - 1f) * 0.5f;
         }
     }
 
@@ -1067,15 +1067,15 @@ namespace DBModKit
         private static double unsynced;
         private static float unsyncedUntil;
 
-        // gb.fjc 中本地玩家预估将受到致命伤害时询问各个 Mod，有一个要拦就把伤害改成 0。
+        // hh.fwx 中本地玩家预估将受到致命伤害时询问各个 Mod，有一个要拦就把伤害改成 0。
         // 估算使用原生全局倍率和取整；特殊状态、破盾和最低伤害仍由原生结算处理。
-        // gb.fji（持续伤害）和 jn.hpy（远端伤害）也走这里，已死亡的玩家跳过拦截。
-        internal static void SettlePrefix(gb __instance, ref double __0, bool __4)
+        // hh.fxd（持续伤害）和 od.jzm（远端伤害）也走这里，已死亡的玩家跳过拦截。
+        internal static void SettlePrefix(hh __instance, ref double __0, bool __4)
         {
-            if (!Combat.HasLethalGuards || __0 <= 0.0 || __instance.bgwk || (object)__instance != vy.cbkt) return;
-            if (GameRaw.Hp(__instance) <= 0 || __instance.cbau == RoleState.Dead) return;
-            double damage = vz.kuv(__0 * (__4 ? vy.kti() : 1f));
-            bool client = !dbw.bywm;
+            if (!Combat.HasLethalGuards || __0 <= 0.0 || __instance.bkfo || (object)__instance != bcp.chrc) return;
+            if (GameRaw.Hp(__instance) <= 0 || __instance.chch == RoleState.Dead) return;
+            double damage = bcq.nsq(__0 * (__4 ? bcp.nrd() : 1f));
+            bool client = !div.cexw;
             if (client && Time.time > unsyncedUntil) unsynced = 0;
             double left = GameRaw.Hp(__instance) + GameRaw.Shield(__instance) - (client ? unsynced : 0);
             if (damage >= left && Combat.RaiseLethal(damage))
@@ -1097,19 +1097,19 @@ namespace DBModKit
         internal static void StrikeEndPrefix(object __instance) => SoulDevourer.OnStrikeEnd(__instance);
     }
 
-    // MyServerNetworkManager.ief(ClientNetMessage)：客户端（含主机自己）收到服务器消息后的分发（在 dbj.bbrr 里注册，是真方法）。
+    // MyServerNetworkManager.gtm(ClientNetMessage)：客户端（含主机自己）收到服务器消息后的分发（在 dii.besh 里注册，是真方法）。
     // 用后缀：游戏先处理完（比如更新波次），再通知 Mod
     internal static class WaveHooks
     {
         // 只比较游戏真正接纳的前后状态。最后一波清场仍归最后一波。
-        internal static void BeforeDefense(out DefenseStateMessage __state) => __state = gj.bgzq;
+        internal static void BeforeDefense(out DefenseStateMessage __state) => __state = js.blfj;
 
         private static int FightingWave(DefenseStateMessage s)
             => s.phase == DefensePhase.Running || s.phase == DefensePhase.FinalDrain ? s.wave : 0;
 
         internal static void AfterDefense(DefenseStateMessage __state)
         {
-            var current = gj.bgzq;
+            var current = js.blfj;
             if (current.run != __state.run || current.sequence <= __state.sequence) return;
             int before = FightingWave(__state), after = FightingWave(current);
             if (before == after) return;
@@ -1137,15 +1137,15 @@ namespace DBModKit
         }
     }
 
-    // cli.vss(英雄编号, out 文件夹, out manifest)：查找英雄模型文件夹的唯一入口，出生、选英雄预览、变身、英雄名和头像覆盖都经过它
+    // cse.yse(英雄编号, out 文件夹, out manifest)：查找英雄模型文件夹的唯一入口，出生、选英雄预览、变身、英雄名和头像覆盖都经过它
     //   （wy 是同签名的诱饵）。原版顺序：PlayerPrefs Workshop.LocalHeroModel.<编号> → 设置里的本地文件 Mod → 工坊绑定。
     //   只按英雄查本机设置，所以原版在你这边会把同英雄的其他玩家也换掉，名字（roleName）也换成模型里的 heroName
-    // jn.hke：出生（ClientRpcBornPos），每个客户端对每个玩家都会调用；里面 gb.fgo → fi.eqo 算名字、cli.vsf 换模型
-    // bsr.rpj（变身技能）、bmp.qgz（变身状态恢复）：通过 cli.vsh → pwl 给新模型换上 additionalModels
+    // od.jts：出生（ClientRpcBornPos），每个客户端对每个玩家都会调用；里面 hh.fup → fk.exo 算名字、cse.yrr 换模型
+    // bzj.unq（变身技能）、bth.tfp（变身状态恢复）：通过 cse.yrt → pwl 给新模型换上 additionalModels
     internal static class HeroSkinHooks
     {
         // 正在出生或变身的角色；不在这些方法里时为 null（例如选英雄界面的预览）
-        private static gb owner;
+        private static hh owner;
 
         internal static bool ResolvePrefix(int __0, ref string __1, ref LocalWorkshopManifest __2, ref bool __result)
         {
@@ -1161,36 +1161,36 @@ namespace DBModKit
                 return true;
             }
             LocalWorkshopManifest manifest = null;
-            if (folder != null && !clo.vuu(folder, out manifest)) return true;
+            if (folder != null && !csk.yug(folder, out manifest)) return true;
             __1 = folder ?? string.Empty;
             __2 = manifest;
             __result = folder != null;
             return false;
         }
 
-        internal static void SpawnPrefix(jn __instance, out gb __state)
+        internal static void SpawnPrefix(od __instance, out hh __state)
         {
             __state = owner;
             owner = __instance;
         }
 
-        internal static void SkillTransformPrefix(bsr __instance, out gb __state)
+        internal static void SkillTransformPrefix(bzj __instance, out hh __state)
         {
             __state = owner;
-            owner = __instance.ccad;
+            owner = __instance.cigq;
         }
 
-        internal static void CheckpointTransformPrefix(jn __0, out gb __state)
+        internal static void CheckpointTransformPrefix(od __0, out hh __state)
         {
             __state = owner;
             owner = __0;
         }
 
         // 用 finalizer 而不是 postfix：原方法抛异常时也要恢复
-        internal static void RestoreOwner(gb __state) => owner = __state;
+        internal static void RestoreOwner(hh __state) => owner = __state;
 
         // Mod 自己给某个角色重新换模型时用（游戏里同样的操作只会对本地玩家做）
-        internal static void WithOwner(gb role, Action action)
+        internal static void WithOwner(hh role, Action action)
         {
             var previous = owner;
             owner = role;
@@ -1205,19 +1205,19 @@ namespace DBModKit
         }
     }
 
-    // boi.qra(攻击者, 目标, 伤害, AttackType, 目标护盾, …)：触发命中事件 bgfu 前用 bot.qtc 把伤害截到目标的护盾 + 血量，
+    // bva.tpq(攻击者, 目标, 伤害, AttackType, 目标护盾, …)：触发命中事件 bgfu 前用 bvl.trs 把伤害截到目标的护盾 + 血量，
     // 打死目标时溢出的部分不算（goz、gxk 是同签名的诱饵）。这里记下截断前的伤害；bgfu 里的订阅者可能造成新的伤害（嵌套），用栈
     internal static class RawDamageHooks
     {
         private struct Entry
         {
-            public gb Attacker, Target;
+            public hh Attacker, Target;
             public long Damage;
         }
 
         private static readonly List<Entry> stack = new List<Entry>();
 
-        internal static void Prefix(gb __0, gb __1, long __2, out bool __state)
+        internal static void Prefix(hh __0, hh __1, long __2, out bool __state)
         {
             stack.Add(new Entry { Attacker = __0, Target = __1, Damage = __2 });
             __state = true;
@@ -1229,7 +1229,7 @@ namespace DBModKit
         }
 
         // 最内层的调用对得上这次命中的目标和攻击者才算
-        internal static bool TryGet(gb target, gb attacker, out long damage)
+        internal static bool TryGet(hh target, hh attacker, out long damage)
         {
             damage = 0;
             if (stack.Count == 0) return false;
@@ -1239,27 +1239,27 @@ namespace DBModKit
         }
     }
 
-    // gb.fjb(攻击者, 伤害, 角度, AttackType, 暴击, …, ActiveSkillEnum, DamageSourceKind, 技能实例 bfe, …)：目标受到伤害的入口
-    //   （doi、hon 是同签名的诱饵）；gb.fji(AttackType, 伤害, 暴击, 攻击者, …)：Buff 持续伤害、真实伤害，直接调 iwl。
-    // 两者里面都会走到 boi.qra 触发命中事件 bgfu，这里在调用期间记下伤害的类型、来源和技能实例。可能嵌套（命中触发别的伤害），用栈
+    // hh.fww(攻击者, 伤害, 角度, AttackType, 暴击, …, ActiveSkillEnum, DamageSourceKind, 技能实例 bfe, …)：目标受到伤害的入口
+    //   （doi、hon 是同签名的诱饵）；hh.fxd(AttackType, 伤害, 暴击, 攻击者, …)：Buff 持续伤害、真实伤害，直接调 iwl。
+    // 两者里面都会走到 bva.tpq 触发命中事件 bgfu，这里在调用期间记下伤害的类型、来源和技能实例。可能嵌套（命中触发别的伤害），用栈
     internal static class DamageContextHooks
     {
         internal struct Context
         {
-            public gb Target, Attacker;
+            public hh Target, Attacker;
             public AttackType Type;
             public DamageSourceKind Source;
-            public bql Skill;
+            public bxd Skill;
             // 没有技能实例时，调用栈里发起这次伤害的被动 / 装备特效 / 遗物 / Buff 的类型
             public Type Caller;
         }
 
-        // 往上最多看这么多层（调用者 → fi.esi 之类的中转 → iwk）
+        // 往上最多看这么多层（调用者 → fk.ezi 之类的中转 → iwk）
         private const int MaxFrames = 10;
 
         private static readonly List<Context> stack = new List<Context>();
 
-        internal static void HitPrefix(gb __instance, gb __0, AttackType __3, DamageSourceKind __7, bql __8, out bool __state)
+        internal static void HitPrefix(hh __instance, hh __0, AttackType __3, DamageSourceKind __7, bxd __8, out bool __state)
         {
             var ctx = new Context { Target = __instance, Attacker = __0, Type = __3, Source = __7, Skill = __8 };
             if (__8 == null && __3 != AttackType.Normal && ShouldTrace(__0)) ctx.Caller = FindCaller();
@@ -1267,7 +1267,7 @@ namespace DBModKit
             __state = true;
         }
 
-        internal static void DotPrefix(gb __instance, AttackType __0, gb __3, out bool __state)
+        internal static void DotPrefix(hh __instance, AttackType __0, hh __3, out bool __state)
         {
             var ctx = new Context { Target = __instance, Attacker = __3, Type = __0, Source = DamageSourceKind.Default };
             if (ShouldTrace(__3)) ctx.Caller = FindCaller();
@@ -1276,8 +1276,8 @@ namespace DBModKit
         }
 
         // 取调用栈有开销：只在有人订阅命中事件、而且是本地玩家打出的伤害时取
-        private static bool ShouldTrace(gb attacker)
-            => attacker != null && attacker == vy.cbkt && Combat.HasSubscribers;
+        private static bool ShouldTrace(hh attacker)
+            => attacker != null && attacker == bcp.chrc && Combat.HasSubscribers;
 
         private static Type FindCaller()
         {
@@ -1306,7 +1306,7 @@ namespace DBModKit
         }
 
         // 最内层的调用对得上这次命中的目标和攻击者才算
-        internal static bool TryGet(gb target, gb attacker, out Context ctx)
+        internal static bool TryGet(hh target, hh attacker, out Context ctx)
         {
             ctx = default;
             if (stack.Count == 0) return false;
@@ -1320,10 +1320,10 @@ namespace DBModKit
 {
     internal static class ForgingHooks
     {
-        internal static void TierPrefix(yl.ForgingTier a, out int? __state)
+        internal static void TierPrefix(bfc.ForgingTier a, out int? __state)
         {
             __state = GameRaw.ForgingTierContext;
-            GameRaw.ForgingTierContext = a == yl.ForgingTier.Gold ? 1 : 0;
+            GameRaw.ForgingTierContext = a == bfc.ForgingTier.Gold ? 1 : 0;
         }
         internal static Exception TierFinalizer(Exception __exception, int? __state)
         {
@@ -1348,7 +1348,7 @@ namespace DBModKit
             }
             catch (Exception e) { Safe.Report("读取锻造选择（保留手选）", e); }
         }
-        internal static void OpenPostfix(cew __instance, RoguelikeUIData[] a, Action<RoguelikeUIData> b, ForgeOffer __state)
+        internal static void OpenPostfix(clo __instance, RoguelikeUIData[] a, Action<RoguelikeUIData> b, ForgeOffer __state)
         {
             if (__state == null) return;
             try
