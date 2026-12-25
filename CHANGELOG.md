@@ -5,6 +5,11 @@
 
 [English](#english)
 
+## 0.52 的改动
+
+- DBModKit 0.52.0 适配游戏 7.25。工坊用户请退出游戏，等运行环境下载完成后重新运行 install.bat。已检查主菜单加载，单人战斗试过圣诞邮局开发版。其他玩法、联机、存档写入和打榜结算未逐项实测。
+- 圣诞邮局 ChristmasPost 0.52.0 是独立可选插件，常规包不含。单人战斗中，亲手击杀抢一顶帽子，最多显示 15 顶，计数继续。每 25 杀送一盒热可可，回复最大生命的 10%。满血时下一杀改送 25 金币。两次配送至少间隔 12 秒。
+
 ## 0.51 的改动
 
 - **DBModKit 0.51.0 适配游戏 7.24。** 工坊用户请退出游戏，等更新下载完后重新运行运行环境条目中的 `install.bat`。压缩包用户可用新版「仅插件」包覆盖安装。已通过编译，游戏内只检查到主菜单，确认各 Mod 加载成功。局内玩法、联机和存档写入仍待实测。
@@ -169,6 +174,11 @@ Hextech 从 0.3.0 直接跳到 0.31.0，中间的 0.4.0–0.8.0 是开发中的�
 
 Changes in each suite release, newest first. Per-mod details are in each mod's `CHANGELOG.en.md` in the source.
 The game version each release supports is listed in the [latest release notes](RELEASE_NOTES.md).
+
+## Changes in 0.52
+
+- DBModKit 0.52.0 supports DungeonBrawl 7.25. Exit the game and rerun install.bat after the Workshop runtime downloads. We checked main menu loading and tried a development build of ChristmasPost in solo combat. Other gameplay, multiplayer, save writes and ranked submissions have not been fully tested.
+- ChristmasPost 0.52.0 is an optional download excluded from both regular bundles. In solo combat each personal kill steals a hat. The stack shows up to 15 hats and keeps counting. Every 25 kills, cocoa restores 10% of maximum HP. At full health the next kill pays 25 gold instead. Deliveries have a 12-second cooldown.
 
 ## Changes in 0.51
 

@@ -10,7 +10,7 @@ namespace ChristmasPost
     {
         public const string Guid = "plge0n.dungeonbrawl.christmaspost";
         public const string Name = "ChristmasPost";
-        public const string Version = "0.2.0";
+        public const string Version = "0.52.0";
         private ModContext mod;
         private Parcel parcel;
         private float shown;

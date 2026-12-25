@@ -1,6 +1,6 @@
 # 打包发布包到 dist/
-#   完整包（full）：BepInEx + 解决方案里的所有插件，首次安装用
-#   仅插件（plugins）：解决方案里的所有插件，已装过 BepInEx 的人更新用
+#   完整包（full）：BepInEx + 常规插件，首次安装用
+#   仅插件（plugins）：常规插件，已装过 BepInEx 的人更新用
 #   两个包都带中英文安装说明、发版说明、发版历史和常见问题；包名里的版本号是整套 Mod 的发版版本（根目录 VERSION），各插件仍有自己的版本号
 #   内容包：仓库 content/ 下的每个内容包，加上 -Content 指定的文件夹，原样做成工坊条目
 # 用法：pwsh ./pack.ps1 [-GameDir "X:\...\地下城竞技场"] [-Content "X:\我的内容包", ...]
@@ -85,14 +85,16 @@ function Copy-ModContent([string]$plugin, [string]$dest) {
     }
 }
 
-function New-Package([string]$name, [bool]$withBepInEx) {
+# 节日玩法单独下载，升级常规包不会启用。
+$regular = @($plugins | Where-Object { $_ -ne "ChristmasPost" })
+function New-Package([string]$name, [bool]$withBepInEx, [string[]]$include = $regular) {
     $stage = Join-Path $dist "_stage_$name"
     New-Item -ItemType Directory -Force $stage | Out-Null
     if ($withBepInEx) {
         Expand-Archive $bepinexZip -DestinationPath $stage
         Copy-Item -Recurse $licenses (Join-Path $stage "licenses")
     }
-    foreach ($plugin in $plugins) {
+    foreach ($plugin in $include) {
         $pluginDir = Join-Path $stage "BepInEx\plugins\$plugin"
         New-Item -ItemType Directory -Force $pluginDir | Out-Null
         Copy-Item (Join-Path $root "$plugin\bin\Release\netstandard2.1\$plugin.dll") $pluginDir
@@ -109,6 +111,7 @@ function New-Package([string]$name, [bool]$withBepInEx) {
 
 New-Package "full" $true
 New-Package "plugins" $false
+New-Package "ChristmasPost" $false @("ChristmasPost")
 
 # 创意工坊条目：每个插件一个文件夹（dll + dbmod.json），DBModKit 除外（它和 BepInEx 一起装在游戏目录）
 $workshop = Join-Path $dist "workshop"

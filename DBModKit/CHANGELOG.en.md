@@ -1,5 +1,9 @@
 # DBModKit changelog (English)
 
+## 0.52.0
+
+DBModKit 0.52.0 supports DungeonBrawl 7.25. Exit the game and rerun install.bat after the Workshop runtime downloads. We checked main menu loading and tried a development build of ChristmasPost in solo combat. Other gameplay, multiplayer, save writes and ranked submissions have not been fully tested.
+
 ## 0.51.0
 
 **DBModKit 0.51.0 supports game version 7.24.** Quit the game and rerun `install.bat` from the Workshop runtime item after the update downloads, or extract the new plugins package over your installation. The build passed and all mods loaded at the main menu. Gameplay, multiplayer, and save writes still need testing.
