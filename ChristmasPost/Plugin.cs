@@ -10,23 +10,57 @@ namespace ChristmasPost
     {
         public const string Guid = "plge0n.dungeonbrawl.christmaspost";
         public const string Name = "ChristmasPost";
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         private ModContext mod;
         private Parcel parcel;
         private float shown;
         private string message;
         private GUIStyle label;
 
-        private void Awake() => mod = ModContext.Start(this, Logger, Load, Clear);
+        private void Awake() => mod = ModContext.Start(this, Logger, Load, Unload);
         private void OnDestroy() => mod?.Dispose();
-        private void Clear() => parcel = null;
+        private Hats hats;
+        private void Clear()
+        {
+            parcel = null;
+            hats?.Reset();
+        }
+        private void Unload()
+        {
+            Clear();
+            hats?.Dispose();
+            hats = null;
+        }
+
+        private void LateUpdate()
+        {
+            if (parcel == null || hats == null || !Solo) return;
+            var player = Game.LocalPlayer;
+            if (player == null || player.Raw == null) return;
+            try { hats.Draw(player); }
+            catch (System.Exception ex)
+            {
+                Logger.LogError(ex);
+                hats.Dispose();
+                hats = null;
+            }
+        }
         private static bool Solo => Multiplayer.GameplayAllowed && Multiplayer.Policy == RoomPolicy.Solo;
 
         private void Load(ModContext context)
         {
             context.DeclareGameplay();
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!shader || !shader.isSupported) shader = Shader.Find("Unlit/Texture");
+            if (shader && shader.isSupported)
+            {
+                hats = new Hats(shader);
+                Logger.LogInfo("圣诞帽模型已创建 · " + shader.name);
+            }
+            else Logger.LogWarning("未找到圣诞帽材质，保留礼盒玩法");
             context.OnBattleStarted(() =>
             {
+                hats?.Reset();
                 parcel = new Parcel();
                 label = null;
                 Show("圣诞邮局开张啦！击杀 25 只拆礼物");
@@ -38,6 +72,7 @@ namespace ChristmasPost
                 if (parcel == null || e.Kind != GameEventKind.EnemyKilled || !Solo) return;
                 var p = Game.LocalPlayer;
                 if (p == null || p.Hp <= 0 || p.MaxHp <= 0) return;
+                if (e.IsPersonalKill) hats?.Steal();
                 switch (parcel.Kill(Time.time, p.Hp >= p.MaxHp))
                 {
                     case Gift.Cocoa:
@@ -112,6 +147,12 @@ namespace ChristmasPost
                 GUI.color = gold;
                 GUI.Label(new Rect(left+41,top,w-46,42),open ? message :
                     parcel.Count == 25 ? "配送中" : $"{parcel.Count} / 25",label);
+                if (hats != null)
+                {
+                    Box(width-170,top+45,152,32,new Color(.34f,.04f,.07f,.9f));
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(width-170,top+45,152,32),$"抢帽 × {hats.Stolen}",label);
+                }
             }
             finally { GUI.color = old; GUI.matrix = matrix; }
         }
